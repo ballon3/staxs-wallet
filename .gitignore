@@ -1,0 +1,17 @@
+# Temporary files
+.DS_Store
+*.tmp
+*.swp
+*~
+
+# Node/UI build artifacts (if UI is embedded)
+node_modules/
+dist/
+build/
+
+# Local development
+.env.local
+*.log
+
+# System files
+Thumbs.db
