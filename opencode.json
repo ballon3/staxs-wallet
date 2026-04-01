@@ -47,7 +47,7 @@
       "description": "Backend code reviewer and tester for incremental PRs and quality assurance",
       "mode": "primary",
       "model": "anthropic/claude-sonnet-4-20250514",
-      "prompt": "{file:./prompts/review-and-test.txt}",
+      "prompt": "{./prompts/review-and-test.txt}",
       "tools": {
         "write": true,
         "edit": true,
