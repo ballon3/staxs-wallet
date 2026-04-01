@@ -152,12 +152,14 @@ var app = builder.Build();
 // Configure the HTTP request pipeline
 app.UseGlobalExceptionHandler();
 
+app.UseHttpsRedirection();
+
 // Enable Swagger in all environments for API documentation
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "Staxs Wallet API v1");
-    c.RoutePrefix = string.Empty; // Make Swagger UI available at root /swagger
+    c.RoutePrefix = "swagger"; // Swagger UI available at /swagger
     c.DocumentTitle = "Staxs Wallet API Documentation";
     c.DefaultModelsExpandDepth(-1); // Hide models section by default
     c.DisplayRequestDuration();
@@ -165,8 +167,6 @@ app.UseSwaggerUI(c =>
     c.EnableFilter();
     c.ShowExtensions();
 });
-
-app.UseHttpsRedirection();
 app.UseCors();
 
 app.UseAuthentication();
