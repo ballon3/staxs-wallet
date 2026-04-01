@@ -82,6 +82,13 @@ export const authApi = {
     });
   },
 
+  googleLogin: async (idToken: string): Promise<AuthResponse> => {
+    return fetchApi('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ idToken }),
+    });
+  },
+
   me: async (): Promise<User> => {
     return fetchApi('/api/auth/me');
   },
