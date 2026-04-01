@@ -1,0 +1,9 @@
+{
+  "outputDirectory": ".vitepress/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
