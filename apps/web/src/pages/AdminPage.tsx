@@ -45,7 +45,16 @@ export default function AdminPage() {
 
   if (!userIsAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center dotted-bg">
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{
+          backgroundColor: theme === 'dark' ? '#1f1f1f' : '#fafafa',
+          backgroundImage: theme === 'dark'
+            ? 'radial-gradient(circle, #374151 1.2px, transparent 1.2px)'
+            : 'radial-gradient(circle, #d1d5db 1.2px, transparent 1.2px)',
+          backgroundSize: '20px 20px'
+        }}
+      >
         {/* Navigation */}
         <div className="absolute top-4 left-4 z-10">
           <Button
@@ -101,7 +110,16 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen dotted-bg">
+    <div
+      className="min-h-screen"
+      style={{
+        backgroundColor: theme === 'dark' ? '#1f1f1f' : '#fafafa',
+        backgroundImage: theme === 'dark'
+          ? 'radial-gradient(circle, #374151 1.2px, transparent 1.2px)'
+          : 'radial-gradient(circle, #d1d5db 1.2px, transparent 1.2px)',
+        backgroundSize: '20px 20px'
+      }}
+    >
       {/* Navigation */}
       <div className="absolute top-4 left-4 z-10">
         <Button
@@ -129,7 +147,7 @@ export default function AdminPage() {
             }`}
           >
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
                   <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
                     theme === 'dark' ? 'bg-neutral-800' : 'bg-blue-100'
@@ -146,8 +164,8 @@ export default function AdminPage() {
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-2">
-                  <div className="relative">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="relative w-full sm:w-64">
                     <Search className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 ${
                       theme === 'dark' ? 'text-gray-400' : 'text-gray-400'
                     }`} />
@@ -155,7 +173,7 @@ export default function AdminPage() {
                       placeholder="Search users..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className={`pl-10 w-64 ${
+                      className={`pl-10 w-full ${
                         theme === 'dark' 
                           ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400' 
                           : 'bg-white border-gray-300'

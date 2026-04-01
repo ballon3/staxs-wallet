@@ -121,36 +121,6 @@ const DashboardPage: React.FC = () => {
             </div>
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-3">
-              {/* Glass Action Buttons */}
-              <button 
-                onClick={() => navigate('/send')} 
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border ${
-                  theme === 'dark' ? 'border-white/10 text-white hover:bg-white/10' : 'border-white/20 text-gray-800 hover:bg-white/20'
-                } transition-all font-medium text-sm`}
-                style={{
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.15)',
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                }}
-              >
-                <Send className="h-4 w-4" />
-                Send Money
-              </button>
-              <button 
-                onClick={() => navigate('/convert')} 
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border ${
-                  theme === 'dark' ? 'border-white/10 text-white hover:bg-white/10' : 'border-white/20 text-gray-800 hover:bg-white/20'
-                } transition-all font-medium text-sm`}
-                style={{
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.15)',
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                }}
-              >
-                <ArrowUpDown className="h-4 w-4" />
-                Convert
-              </button>
-
               {/* Simple Icon Buttons */}
               <button
                 onClick={() => navigate('/bounties')}
@@ -348,45 +318,85 @@ const DashboardPage: React.FC = () => {
           <div className="absolute top-full left-0 right-0 mt-1 z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="p-2">
-                  <div className="flex items-center justify-between">
-                   <div className="flex items-center gap-1">
-                     <h3 className={`text-xs font-medium uppercase tracking-wide ${
-                       theme === 'dark' ? 'text-white' : 'text-gray-800'
-                     }`}>
-                       Live Rates
-                     </h3>
-                     <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse ml-2"></div>
-                     <span className={`text-xs ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                       Live
-                     </span>
-                   </div>
-                  
-                    <div className="flex items-center gap-4">
-                     <div className="flex items-center gap-2">
-                       <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                         <span className="text-yellow-500">₿</span>/<span className="text-green-600">$</span>
-                       </span>
-                       <span className="font-semibold text-green-600 text-xs">
-                         ${data.rates.BTC_USD.toLocaleString()}
-                       </span>
-                     </div>
-                     <div className="flex items-center gap-2">
-                       <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                         <span className="text-yellow-500">₿</span>/<span className="text-blue-600">€</span>
-                       </span>
-                       <span className="font-semibold text-blue-600 text-xs">
-                         €{data.rates.BTC_EUR.toLocaleString()}
-                       </span>
-                     </div>
-                     <div className="flex items-center gap-2">
-                       <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                         <span className="text-green-600">$</span>/<span className="text-blue-600">€</span>
-                       </span>
-                       <span className={`font-semibold text-xs ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
-                         {data.rates.USD_EUR.toFixed(4)}
-                       </span>
-                     </div>
-                   </div>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-1">
+                      <h3 className={`text-xs font-medium uppercase tracking-wide ${
+                        theme === 'dark' ? 'text-white' : 'text-gray-800'
+                      }`}>
+                        Live Rates
+                      </h3>
+                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse ml-2"></div>
+                      <span className={`text-xs ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                        Live
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-start gap-x-6 gap-y-2">
+                      <div className="flex flex-col leading-tight">
+                        <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                          <span className="text-yellow-500">₿</span>/<span className="text-green-600">$</span>
+                        </span>
+                        <span className="font-semibold text-green-600 text-xs">
+                          ${data.rates.BTC_USD.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col leading-tight">
+                        <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                          <span className="text-yellow-500">₿</span>/<span className="text-blue-600">€</span>
+                        </span>
+                        <span className="font-semibold text-blue-600 text-xs">
+                          €{data.rates.BTC_EUR.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col leading-tight">
+                        <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                          <span className="text-green-600">$</span>/<span className="text-blue-600">€</span>
+                        </span>
+                        <span className={`font-semibold text-xs ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
+                          {data.rates.USD_EUR.toFixed(4)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="hidden lg:flex items-center gap-3">
+                    <button
+                      onClick={() => navigate('/send')}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg border ${
+                        theme === 'dark'
+                          ? 'border-white/10 text-white hover:bg-white/10'
+                          : 'border-white/20 text-gray-800 hover:bg-white/20'
+                      } transition-all font-medium text-sm`}
+                      style={{
+                        background: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.15)',
+                        backdropFilter: 'blur(12px)',
+                        WebkitBackdropFilter: 'blur(12px)',
+                      }}
+                    >
+                      <Send className="h-4 w-4" />
+                      Send Money
+                    </button>
+
+                    <button
+                      onClick={() => navigate('/convert')}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg border ${
+                        theme === 'dark'
+                          ? 'border-white/10 text-white hover:bg-white/10'
+                          : 'border-white/20 text-gray-800 hover:bg-white/20'
+                      } transition-all font-medium text-sm`}
+                      style={{
+                        background: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.15)',
+                        backdropFilter: 'blur(12px)',
+                        WebkitBackdropFilter: 'blur(12px)',
+                      }}
+                    >
+                      <ArrowUpDown className="h-4 w-4" />
+                      Convert
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -397,10 +407,10 @@ const DashboardPage: React.FC = () => {
 
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto pt-16 pb-6 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto pt-20 pb-6 sm:px-6 lg:px-8">
         {/* Balance Cards */}
         <div className="px-4 py-6 sm:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
              {data?.balances.map((balance) => (
                 <Card 
                   key={balance.currency}
