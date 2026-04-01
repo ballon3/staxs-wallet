@@ -336,7 +336,74 @@ This file is the shared source of truth for backend and frontend agents.
 
 ---
 
-# Rates
+# Bitcoin Prices & Market Data
+
+## GET /api/prices/current
+
+Get current Bitcoin prices in USD and EUR.
+
+### Response
+
+```json
+{
+  "USD": 70000.0,
+  "EUR": 64400.0
+}
+```
+
+---
+
+## GET /api/prices/history
+
+Get Bitcoin price history for charts with customizable time periods and currencies.
+
+### Parameters
+- `coinId` (optional): Default "bitcoin"  
+- `vsCurrency` (optional): "usd" or "eur", default "usd"
+- `days` (optional): 1-365, default 7
+
+### Examples
+- `/api/prices/history?vsCurrency=usd&days=30` - 30-day USD chart
+- `/api/prices/history?vsCurrency=eur&days=90` - 90-day EUR chart  
+- `/api/prices/history?vsCurrency=usd&days=365` - 1-year USD chart
+
+### Response
+
+```json
+[
+  {
+    "timestamp": "2026-03-02T04:02:42.203536Z",
+    "price": 71176.75
+  },
+  {
+    "timestamp": "2026-03-03T04:02:42.203536Z", 
+    "price": 67486.35
+  }
+]
+```
+
+---
+
+## POST /api/prices/cache-history
+
+Cache price history data for faster retrieval (admin/background operation).
+
+### Parameters
+- `coinId` (optional): Default "bitcoin"
+- `vsCurrency` (optional): "usd" or "eur", default "usd"  
+- `days` (optional): 1-365, default 7
+
+### Response
+
+```json
+{
+  "message": "Price history caching initiated"
+}
+```
+
+---
+
+# Legacy Rates (Deprecated - Use /prices endpoints)
 
 ## GET /api/rates/current
 
@@ -348,19 +415,6 @@ This file is the shared source of truth for backend and frontend agents.
   "BTC_EUR": 64500.0,
   "USD_EUR": 0.92
 }
-```
-
----
-
-## GET /api/rates/btc-history?quote=USD&days=30
-
-### Response
-
-```json
-[
-  { "date": "2026-03-01", "price": 68000.0 },
-  { "date": "2026-03-02", "price": 68250.0 }
-]
 ```
 
 ---

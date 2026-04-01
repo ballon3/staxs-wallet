@@ -1,3 +1,4 @@
+
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,13 @@ using Staxs.Wallet.Infrastructure.Data;
 using Staxs.Wallet.Infrastructure.Services;
 using System.Security.Claims;
 using System.Text;
+
+// Load environment variables from .env file if it exists
+var envPath = Path.Combine(Directory.GetCurrentDirectory(), ".env");
+if (File.Exists(envPath))
+{
+    DotNetEnv.Env.Load(envPath);
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,16 +32,24 @@ if (builder.Environment.IsEnvironment("Testing"))
 }
 else
 {
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    // Build connection string from environment variables
+    var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost";
+    var port = Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5432";
+    var database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "staxs_wallet_dev";
+    var username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "staxs_user";
+    var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "testpass";
+    
+    var connectionString = $"Host={host};Port={port};Database={database};Username={username};Password={password}";
+    
     builder.Services.AddDbContext<AppDbContext>(options =>
         options.UseNpgsql(connectionString, b => b.MigrationsAssembly("Staxs.Wallet.Api")));
 }
 
 // Configure JWT Authentication
-var jwtSection = builder.Configuration.GetSection("JWT");
-var secretKey = jwtSection["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey is required");
-var issuer = jwtSection["Issuer"] ?? throw new InvalidOperationException("JWT Issuer is required");
-var audience = jwtSection["Audience"] ?? throw new InvalidOperationException("JWT Audience is required");
+var secretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? throw new InvalidOperationException("JWT_SECRET_KEY environment variable is required");
+var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "StaxsWallet";
+var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "StaxsWalletUsers";
+var expiresInMinutes = int.Parse(Environment.GetEnvironmentVariable("JWT_EXPIRES_IN_MINUTES") ?? "60");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -80,7 +96,10 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "https://localhost:5173", "http://localhost:5174", "https://localhost:5174")
+        var corsOrigins = Environment.GetEnvironmentVariable("CORS_ORIGINS")?.Split(',') 
+            ?? new[] { "http://localhost:5173", "https://localhost:5173", "http://localhost:5174", "https://localhost:5174" };
+        
+        policy.WithOrigins(corsOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();

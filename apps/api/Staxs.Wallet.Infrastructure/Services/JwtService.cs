@@ -19,11 +19,10 @@ public class JwtService : IJwtService
 
     public string GenerateToken(User user)
     {
-        var jwtSection = _configuration.GetSection("JWT");
-        var secretKey = jwtSection["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey is required");
-        var issuer = jwtSection["Issuer"] ?? throw new InvalidOperationException("JWT Issuer is required");
-        var audience = jwtSection["Audience"] ?? throw new InvalidOperationException("JWT Audience is required");
-        var expiresInMinutes = int.Parse(jwtSection["ExpiresInMinutes"] ?? "60");
+        var secretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? throw new InvalidOperationException("JWT_SECRET_KEY environment variable is required");
+        var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "StaxsWallet";
+        var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "StaxsWalletUsers";
+        var expiresInMinutes = int.Parse(Environment.GetEnvironmentVariable("JWT_EXPIRES_IN_MINUTES") ?? "60");
 
         var key = Encoding.UTF8.GetBytes(secretKey);
         var tokenDescriptor = new SecurityTokenDescriptor

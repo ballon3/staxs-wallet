@@ -19,10 +19,10 @@ public class TestWebApplicationFactory<TProgram> : WebApplicationFactory<TProgra
         
         // Set environment variables for testing
         Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", "DataSource=:memory:");
-        Environment.SetEnvironmentVariable("JWT__SecretKey", "oJs9TeURaqVz0ZVigdudcuLBdMRW2pdQQyjBlzm/HKk=");
-        Environment.SetEnvironmentVariable("JWT__Issuer", "StaxsWallet");
-        Environment.SetEnvironmentVariable("JWT__Audience", "StaxsWalletUsers");
-        Environment.SetEnvironmentVariable("JWT__ExpiresInMinutes", "60");
+        Environment.SetEnvironmentVariable("JWT_SECRET_KEY", "oJs9TeURaqVz0ZVigdudcuLBdMRW2pdQQyjBlzm/HKk=");
+        Environment.SetEnvironmentVariable("JWT_ISSUER", "StaxsWallet");
+        Environment.SetEnvironmentVariable("JWT_AUDIENCE", "StaxsWalletUsers");
+        Environment.SetEnvironmentVariable("JWT_EXPIRES_IN_MINUTES", "60");
 
         builder.ConfigureServices(services =>
         {
