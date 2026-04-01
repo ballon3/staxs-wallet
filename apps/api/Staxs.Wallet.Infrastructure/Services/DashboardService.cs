@@ -9,10 +9,12 @@ namespace Staxs.Wallet.Infrastructure.Services;
 public class DashboardService : IDashboardService
 {
     private readonly AppDbContext _context;
+    private readonly IConversionService _conversionService;
 
-    public DashboardService(AppDbContext context)
+    public DashboardService(AppDbContext context, IConversionService conversionService)
     {
         _context = context;
+        _conversionService = conversionService;
     }
 
     public async Task<DashboardResponse> GetDashboardDataAsync(Guid userId)
@@ -28,13 +30,32 @@ public class DashboardService : IDashboardService
             Balance = wa.Balance
         }).ToList();
 
-        // Get current exchange rates (seeded for now)
-        var rates = new Dictionary<string, decimal>
+        // Get current exchange rates from conversion service (with fallback)
+        var rates = new Dictionary<string, decimal>();
+        
+        try
         {
-            { "BTC_USD", 70000.0m },
-            { "BTC_EUR", 64500.0m },
-            { "USD_EUR", 0.92m }
-        };
+            var btcToUsd = await _conversionService.GetExchangeRateAsync("BTC", "USD");
+            var btcToEur = await _conversionService.GetExchangeRateAsync("BTC", "EUR");
+            var usdToEur = await _conversionService.GetExchangeRateAsync("USD", "EUR");
+            
+            rates = new Dictionary<string, decimal>
+            {
+                { "BTC_USD", btcToUsd },
+                { "BTC_EUR", btcToEur },
+                { "USD_EUR", usdToEur }
+            };
+        }
+        catch
+        {
+            // Fallback to static rates if conversion service fails
+            rates = new Dictionary<string, decimal>
+            {
+                { "BTC_USD", 70000.0m },
+                { "BTC_EUR", 64500.0m },
+                { "USD_EUR", 0.92m }
+            };
+        }
 
         // Get price history (stub data for now)
         var priceHistory = new List<PriceHistoryDto>
