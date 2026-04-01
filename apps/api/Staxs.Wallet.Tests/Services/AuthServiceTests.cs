@@ -63,7 +63,7 @@ public class AuthServiceTests : IDisposable
         result.User.Role.Should().Be("User");
 
         // Verify user was created in database
-        var userInDb = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        var userInDb = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == request.Email.ToLowerInvariant());
         userInDb.Should().NotBeNull();
         userInDb!.Username.Should().Be(request.Username);
         userInDb.Role.Should().Be(UserRole.User);
