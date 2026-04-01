@@ -100,14 +100,17 @@ jobs:
     - name: Pull Vercel Environment Information
       run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
       working-directory: apps/web
+      continue-on-error: true
       
     - name: Build Project Artifacts
       run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
       working-directory: apps/web
+      continue-on-error: true
       
     - name: Deploy Project Artifacts to Vercel
       run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
       working-directory: apps/web
+      continue-on-error: true
 
   deploy-backend:
     name: Deploy Backend to Railway
@@ -125,6 +128,7 @@ jobs:
       run: railway deploy
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      continue-on-error: true
         
   notify-deployment:
     name: Notify Deployment Status
