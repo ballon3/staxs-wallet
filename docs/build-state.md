@@ -13,10 +13,12 @@
 - ✅ documentation complete
 
 **Phase 2 (Assessment Features)**: 🚧 IN PROGRESS
-- Add missing assessment requirements (P2P transfers, conversion, admin features)
-- Enhance security and validation
-- Complete Bitcoin price integration
-- Full frontend/backend integration testing
+- ✅ **P2P Transfers**: Complete user search, money transfers, payment history
+- ✅ **Input Validation & Error Handling**: FluentValidation + global middleware
+- [ ] Currency conversion between user's own accounts  
+- [ ] Admin features (ban/freeze/unfreeze, top-up)
+- [ ] Bitcoin price chart integration
+- [ ] **Frontend P2P Integration**: Connect React UI to transfer endpoints
 
 ## Locked stack
 - Frontend: React + Vite + TypeScript + Tailwind + shadcn/ui + TanStack Query + React Router
@@ -48,16 +50,30 @@
 - ✅ Add register/login/me endpoints
 - ✅ Auto-create BTC/USD/EUR accounts on signup
 - ✅ Add dashboard endpoint with balances, rates, price history, recent transactions
+- ✅ **P2P Transfers Complete**: User search, send money, payment history endpoints
+- ✅ **Advanced Validation**: FluentValidation with comprehensive input validation
+- ✅ **Global Error Handling**: Structured error responses across all endpoints
+- ✅ **Atomic Transactions**: Database transaction integrity for transfers
 - ✅ Seed demo users (admin@staxs.dev, ryan@example.com, miles@example.com, alex@example.com)
 - ✅ EF Core migrations and PostgreSQL integration
 - ✅ Health checks
 - ✅ CORS configuration for frontend
 
 ## Working endpoints
+**Authentication:**
 - POST /api/auth/register
 - POST /api/auth/login  
 - GET /api/auth/me (protected)
+
+**Dashboard:**
 - GET /api/dashboard (protected)
+
+**P2P Transfers (NEW):**
+- GET /api/users/search?q= (protected) - Find users for transfers
+- POST /api/payments/send (protected) - Send money between users  
+- GET /api/payments/history (protected) - View transaction history
+
+**System:**
 - GET /health
 
 ## Seeded test accounts
@@ -88,19 +104,18 @@
 - ✅ Dev server running on http://localhost:5174
 
 ## Next tasks (Assessment Completion)
-- [ ] **Input Validation**: Add FluentValidation for DTOs and global error handling 
-- [ ] **P2P Transfers**: Implement peer-to-peer money transfer endpoints and validation
+- [ ] **Frontend P2P Integration**: Build React UI for user search, transfers, history  
 - [ ] **Currency Conversion**: Add conversion between user's own wallet accounts  
 - [ ] **Admin Features**: Ban/freeze/unfreeze users, top-up functionality
 - [ ] **Bitcoin Price Chart**: Integrate live/mock Bitcoin price data for dashboard
-- [ ] **Full Frontend Integration**: Test complete auth + dashboard flow
+- [ ] **Full End-to-End Testing**: Complete user flows from frontend to backend
 - [ ] **Deploy to Staging**: Vercel frontend + Railway backend deployment
 
 ## Recently Completed ✅
-- ✅ **Integration Tests Fixed**: Resolved database provider conflicts and JWT configuration
-- ✅ **Test Infrastructure**: 26 unit + 16 integration tests with proper isolation  
-- ✅ **API Documentation**: Comprehensive README with setup, migration, and test instructions
-- ✅ **Clean Architecture**: All layers properly implemented with dependency injection
+- ✅ **P2P Transfers Backend**: Complete user search, money transfers, payment history APIs
+- ✅ **Input Validation & Error Handling**: FluentValidation + global exception middleware
+- ✅ **Atomic Transaction Handling**: Database integrity for all money transfers
+- ✅ **Advanced Test Suite**: 57 total tests (40 unit + 17 integration) with comprehensive validation coverage
 
 ## Backend architecture
 - Clean Architecture with 4 layers
