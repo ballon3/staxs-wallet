@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { API_BASE_URL } from '../lib/api';
+import { useTheme } from '../contexts/ThemeContext';
 import type { PriceHistoryApiPoint } from '../types/api';
 
 interface ChartData {
@@ -29,6 +30,7 @@ const VIEW_MODES = [
 ] as const;
 
 export function BitcoinPriceChart() {
+  const { theme } = useTheme();
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('30');
   const [viewMode, setViewMode] = useState<ViewMode>('dual');
 
@@ -177,8 +179,16 @@ export function BitcoinPriceChart() {
   const customTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white border border-gray-300 rounded-lg p-3 shadow-lg">
-          <p className="text-sm text-gray-600">{label}</p>
+        <div className={`border rounded-lg p-3 shadow-lg ${
+          theme === 'dark'
+            ? 'bg-neutral-800 border-neutral-600 text-white'
+            : 'bg-white border-gray-300'
+        }`}>
+          <p className={`text-sm ${
+            theme === 'dark' ? 'text-gray-200' : 'text-gray-600'
+          }`}>
+            {label}
+          </p>
           {payload.map((entry: any, index: number) => (
             <p key={index} className="text-sm font-semibold" style={{ color: entry.color }}>
               {entry.name === 'usdPrice' ? 'USD: ' : 'EUR: '}
@@ -192,11 +202,17 @@ export function BitcoinPriceChart() {
   };
 
   return (
-    <Card className="w-full">
+    <Card className={`w-full ${
+      theme === 'dark' 
+        ? 'bg-neutral-900/95 border-neutral-800/60 backdrop-blur-sm' 
+        : 'bg-white/80 border-gray-200/50 backdrop-blur-sm'
+    }`}>
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
+            <CardTitle className={`text-xl font-bold flex items-center gap-2 ${
+              theme === 'dark' ? 'text-white' : 'text-gray-900'
+            }`}>
               <span className="text-yellow-500">₿</span> Bitcoin Price
             </CardTitle>
             <div className="flex flex-col gap-1 mt-2">
@@ -225,14 +241,20 @@ export function BitcoinPriceChart() {
           
           <div className="flex flex-col sm:flex-row gap-2">
             {/* View Mode Toggle */}
-            <div className="flex bg-gray-100 rounded-lg p-1">
+            <div className={`flex rounded-lg p-1 ${
+              theme === 'dark' ? 'bg-neutral-800' : 'bg-gray-100'
+            }`}>
               {VIEW_MODES.map((mode) => (
                 <Button
                   key={mode.value}
                   variant={viewMode === mode.value ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode(mode.value)}
-                  className="h-8 px-3 text-xs"
+                  className={`h-8 px-3 text-xs ${
+                    viewMode === mode.value 
+                      ? theme === 'dark' ? 'bg-neutral-700 text-white' : 'bg-white text-gray-900'
+                      : theme === 'dark' ? 'text-gray-200 hover:bg-neutral-700' : 'text-gray-700 hover:bg-gray-50'
+                  }`}
                 >
                   {mode.label}
                 </Button>
@@ -240,14 +262,20 @@ export function BitcoinPriceChart() {
             </div>
 
             {/* Time Period Toggle */}
-            <div className="flex bg-gray-100 rounded-lg p-1">
+            <div className={`flex rounded-lg p-1 ${
+              theme === 'dark' ? 'bg-neutral-800' : 'bg-gray-100'
+            }`}>
               {TIME_PERIODS.map((period) => (
                 <Button
                   key={period.value}
                   variant={selectedPeriod === period.value ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setSelectedPeriod(period.value)}
-                  className="h-8 px-3"
+                  className={`h-8 px-3 ${
+                    selectedPeriod === period.value 
+                      ? theme === 'dark' ? 'bg-neutral-700 text-white' : 'bg-white text-gray-900'
+                      : theme === 'dark' ? 'text-gray-200 hover:bg-neutral-700' : 'text-gray-700 hover:bg-gray-50'
+                  }`}
                 >
                   {period.label}
                 </Button>
@@ -261,7 +289,9 @@ export function BitcoinPriceChart() {
         <div className="h-[400px] w-full">
           {isLoading() ? (
             <div className="flex items-center justify-center h-full">
-              <div className="text-gray-500">Loading chart data...</div>
+              <div className={theme === 'dark' ? 'text-gray-200' : 'text-gray-500'}>
+                Loading chart data...
+              </div>
             </div>
           ) : error ? (
             <div className="flex items-center justify-center h-full">
@@ -269,20 +299,25 @@ export function BitcoinPriceChart() {
             </div>
           ) : chartData.length === 0 ? (
             <div className="flex items-center justify-center h-full">
-              <div className="text-gray-500">No chart data available</div>
+              <div className={theme === 'dark' ? 'text-gray-200' : 'text-gray-500'}>
+                No chart data available
+              </div>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <CartesianGrid 
+                  strokeDasharray="3 3" 
+                  stroke={theme === 'dark' ? '#404040' : '#f0f0f0'} 
+                />
                 <XAxis 
                   dataKey="formattedDate"
                   fontSize={12}
-                  stroke="#666"
+                  stroke={theme === 'dark' ? '#a3a3a3' : '#666'}
                 />
                 <YAxis
                   fontSize={12}
-                  stroke="#666"
+                  stroke={theme === 'dark' ? '#a3a3a3' : '#666'}
                   tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
                 />
                 <Tooltip content={customTooltip} />

@@ -12,6 +12,7 @@ using Xunit;
 
 namespace Staxs.Wallet.Tests.Integration;
 
+[Collection("IntegrationTests")]
 public class AuthIntegrationTests : IClassFixture<TestWebApplicationFactory<Program>>, IDisposable
 {
     private readonly TestWebApplicationFactory<Program> _factory;

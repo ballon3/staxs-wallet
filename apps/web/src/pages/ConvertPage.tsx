@@ -4,9 +4,11 @@ import ConversionForm from '../components/ConversionForm';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function ConvertPage() {
   const navigate = useNavigate();
+  const { theme } = useTheme();
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   const handleSuccess = () => {
@@ -24,51 +26,76 @@ export default function ConvertPage() {
 
   if (showSuccessMessage) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <Card className="p-8 max-w-md mx-auto text-center">
-          <div className="text-green-600 text-6xl mb-4">✓</div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Conversion Successful!</h2>
-          <p className="text-gray-600 mb-4">
-            Your currency conversion has been completed successfully. You will be redirected to the dashboard shortly.
-          </p>
-          <Button onClick={() => navigate('/dashboard')} className="w-full">
-            Go to Dashboard
+      <div className="min-h-screen dotted-bg">
+        {/* Navigation */}
+        <div className="absolute top-4 left-4 z-10">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/dashboard')}
+            className={`flex items-center gap-2 ${
+              theme === 'dark' 
+                ? 'text-white hover:bg-gray-800' 
+                : 'text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Dashboard
           </Button>
-        </Card>
+        </div>
+
+        {/* Success Content */}
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <Card 
+            className={`p-8 max-w-md mx-auto text-center ${
+              theme === 'dark' 
+                ? 'bg-neutral-900/95 border-neutral-800/60 backdrop-blur-sm' 
+                : 'bg-white/80 border-gray-200/50 backdrop-blur-sm'
+            }`}
+          >
+            <div className="text-green-600 text-6xl mb-4">✓</div>
+            <h2 className={`text-xl font-semibold mb-2 ${
+              theme === 'dark' ? 'text-white' : 'text-gray-900'
+            }`}>
+              Conversion Successful!
+            </h2>
+            <p className={`mb-4 ${
+              theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
+            }`}>
+              Your currency conversion has been completed successfully. You will be redirected to the dashboard shortly.
+            </p>
+            <Button onClick={() => navigate('/dashboard')} className="w-full">
+              Go to Dashboard
+            </Button>
+          </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                onClick={() => navigate('/dashboard')}
-                className="flex items-center gap-2"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to Dashboard
-              </Button>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Convert Currency</h1>
-                <p className="text-sm text-gray-600">Convert between your wallet currencies</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen dotted-bg">
+      {/* Navigation */}
+      <div className="absolute top-4 left-4 z-10">
+        <Button
+          variant="ghost"
+          onClick={() => navigate('/dashboard')}
+          className={`flex items-center gap-2 ${
+            theme === 'dark' 
+              ? 'text-white hover:bg-gray-800' 
+              : 'text-gray-700 hover:bg-gray-100'
+          }`}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Dashboard
+        </Button>
+      </div>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
           <ConversionForm onSuccess={handleSuccess} onCancel={handleCancel} />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import UserSearch from './UserSearch';
+import { useTheme } from '../contexts/ThemeContext';
 
 // Form validation schema
 const sendMoneySchema = z.object({
@@ -30,6 +31,7 @@ interface SendMoneyFormProps {
 }
 
 export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProps) {
+  const { theme } = useTheme();
   const [selectedUser, setSelectedUser] = useState<UserSearchResult | null>(null);
   const [submitError, setSubmitError] = useState<string>('');
   const queryClient = useQueryClient();
@@ -87,13 +89,26 @@ export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProp
   };
 
   return (
-    <Card className="p-6 max-w-md mx-auto">
-      <h2 className="text-xl font-semibold mb-6">Send Money</h2>
+    <Card className={`p-6 max-w-md mx-auto ${
+      theme === 'dark' 
+        ? 'bg-neutral-900/95 border-neutral-800/60 backdrop-blur-sm' 
+        : 'bg-white/80 border-gray-200/50 backdrop-blur-sm'
+    }`}>
+      <h2 className={`text-xl font-semibold mb-6 ${
+        theme === 'dark' ? 'text-white' : 'text-gray-900'
+      }`}>
+        Send Money
+      </h2>
       
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* User Search */}
         <div className="space-y-2">
-          <Label htmlFor="recipient">Recipient</Label>
+          <Label 
+            htmlFor="recipient" 
+            className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+          >
+            Recipient
+          </Label>
           <UserSearch
             onUserSelect={handleUserSelect}
             selectedUser={selectedUser}
@@ -106,10 +121,19 @@ export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProp
 
         {/* Currency Selection */}
         <div className="space-y-2">
-          <Label htmlFor="currency">Currency</Label>
+          <Label 
+            htmlFor="currency" 
+            className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+          >
+            Currency
+          </Label>
           <select
             {...register('currency')}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              theme === 'dark' 
+                ? 'bg-neutral-800/60 border-neutral-700 text-white' 
+                : 'border-gray-300 bg-white'
+            }`}
             disabled={isSubmitting}
           >
             <option value="">Select currency</option>
@@ -124,7 +148,12 @@ export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProp
 
         {/* Amount Input */}
         <div className="space-y-2">
-          <Label htmlFor="amount">Amount</Label>
+          <Label 
+            htmlFor="amount" 
+            className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+          >
+            Amount
+          </Label>
           <Input
             id="amount"
             type="number"
@@ -132,6 +161,10 @@ export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProp
             placeholder="0.00"
             disabled={isSubmitting}
             {...register('amount', { valueAsNumber: true })}
+            className={theme === 'dark' 
+              ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400' 
+              : 'bg-white border-gray-300'
+            }
           />
           {errors.amount && (
             <div className="text-red-500 text-sm">{errors.amount.message}</div>
@@ -140,13 +173,22 @@ export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProp
 
         {/* Description Input */}
         <div className="space-y-2">
-          <Label htmlFor="description">Description (Optional)</Label>
+          <Label 
+            htmlFor="description" 
+            className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+          >
+            Description (Optional)
+          </Label>
           <Input
             id="description"
             type="text"
             placeholder="What's this payment for?"
             disabled={isSubmitting}
             {...register('description')}
+            className={theme === 'dark' 
+              ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400' 
+              : 'bg-white border-gray-300'
+            }
           />
           {errors.description && (
             <div className="text-red-500 text-sm">{errors.description.message}</div>
@@ -155,7 +197,9 @@ export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProp
 
         {/* Error Message */}
         {submitError && !submitError.includes('recipient') && (
-          <div className="text-red-500 text-sm p-3 bg-red-50 rounded-md">
+          <div className={`text-red-500 text-sm p-3 rounded-md ${
+            theme === 'dark' ? 'bg-neutral-800/60' : 'bg-red-50'
+          }`}>
             {submitError}
           </div>
         )}

@@ -84,8 +84,8 @@ jobs:
     - name: Verify deployment files exist
       run: |
         echo "Checking deployment configuration files..."
-        ls -la vercel.json
-        ls -la railway.json  
+        ls -la apps/web/vercel.json
+        ls -la railway.json
         ls -la Dockerfile.railway
         ls -la .github/workflows/deploy.yml
         echo "✅ All deployment files present"
