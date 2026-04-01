@@ -11,7 +11,7 @@ install-dev:
 	npm install --prefix $(WEB_DIR)
 
 run-api:
-	dotnet run --project $(API_DIR)/Staxs.Wallet.Api/Staxs.Wallet.Api.csproj
+	cd $(API_DIR)/Staxs.Wallet.Api && dotnet run
 
 run-web:
 	cd $(WEB_DIR) && npm run dev

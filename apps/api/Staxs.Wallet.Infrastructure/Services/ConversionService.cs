@@ -99,7 +99,8 @@ public class ConversionService : IConversionService
                 var requiredFormatted = fromCurrency == Currency.BTC ? 
                     $"{request.Amount:F8}" : $"{request.Amount:N2}";
                     
-                throw new InvalidOperationException($"You don't have enough {fromCurrency}. Available: {availableFormatted}, Required: {requiredFormatted}");
+                throw new InvalidOperationException(
+                    $"Insufficient {fromCurrency} balance. You don't have enough {fromCurrency}. Available: {availableFormatted}, Required: {requiredFormatted}");
             }
 
             // Get exchange rate

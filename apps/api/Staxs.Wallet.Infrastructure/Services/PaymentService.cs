@@ -88,7 +88,8 @@ public class PaymentService : IPaymentService
                 var requiredFormatted = currency == Currency.BTC ? 
                     $"{request.Amount:F8}" : $"{request.Amount:N2}";
                     
-                throw new InvalidOperationException($"You don't have enough {currency}. Available: {availableFormatted}, Required: {requiredFormatted}");
+                throw new InvalidOperationException(
+                    $"Insufficient {currency} balance. You don't have enough {currency}. Available: {availableFormatted}, Required: {requiredFormatted}");
             }
 
             // Create reference group ID for this transfer (groups the debit and credit transactions)

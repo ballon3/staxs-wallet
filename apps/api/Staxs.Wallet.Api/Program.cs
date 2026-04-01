@@ -133,6 +133,11 @@ builder.Services.AddScoped<IConversionService, ConversionService>();
 builder.Services.AddScoped<ICoinGeckoService, CoinGeckoService>();
 builder.Services.AddScoped<IPriceService, PriceService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IInactiveAccountService, InactiveAccountService>();
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService<InactiveAccountMonitorService>();
+}
 
 // Add CORS
 builder.Services.AddCors(options =>
