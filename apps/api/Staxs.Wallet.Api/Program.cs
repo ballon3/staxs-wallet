@@ -127,7 +127,7 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
     {
         var corsOrigins = Environment.GetEnvironmentVariable("CORS_ORIGINS")?.Split(',') 
-            ?? new[] { "http://localhost:5173", "https://localhost:5173", "http://localhost:5174", "https://localhost:5174" };
+            ?? new[] { "https://wallet.staxs.dev", "https://staxs.dev", "http://localhost:5173", "https://localhost:5173" };
         
         policy.WithOrigins(corsOrigins)
               .AllowAnyHeader()
