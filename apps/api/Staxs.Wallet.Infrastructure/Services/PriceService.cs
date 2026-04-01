@@ -58,11 +58,9 @@ public class PriceService : IPriceService
         {
             var liveData = await _coinGeckoService.GetPriceHistoryAsync(coinId, vsCurrency, days);
             
-            // Cache the new data (optional - could be done in background)
-            if (liveData.Any())
-            {
-                _ = Task.Run(() => CachePriceHistoryAsync(coinId, vsCurrency, days));
-            }
+            // Cache the new data (removed background task to avoid context disposal issues)
+            // TODO: Implement proper background service with service scope for caching
+            // For now, caching is done synchronously via the explicit cache endpoint
 
             return liveData;
         }
