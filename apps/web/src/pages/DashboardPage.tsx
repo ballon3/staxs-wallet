@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { LogOut, Send, ArrowUpDown, History } from 'lucide-react';
+import { BitcoinPriceChart } from '../components/BitcoinPriceChart';
 
 const DashboardPage: React.FC = () => {
   const { user, logout } = useAuth();
@@ -150,6 +151,11 @@ const DashboardPage: React.FC = () => {
               </CardContent>
             </Card>
           )}
+
+          {/* Bitcoin Price Chart */}
+          <div className="mb-8">
+            <BitcoinPriceChart />
+          </div>
 
           {/* Recent Transactions */}
           <Card>

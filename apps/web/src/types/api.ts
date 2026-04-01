@@ -114,6 +114,17 @@ export interface ConversionResponse {
   toAmount: number;
 }
 
+// Price API Types
+export interface PriceHistoryApiPoint {
+  timestamp: string;
+  price: number;
+}
+
+export interface CurrentPrices {
+  usd: number;
+  eur: number;
+}
+
 // Common API Response wrapper
 export interface ApiResponse<T = any> {
   data?: T;
