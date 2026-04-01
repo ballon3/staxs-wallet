@@ -7,7 +7,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { isAdmin } from '../constants/roles';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { LogOut, Send, ArrowUpDown, History, Shield, Trophy, Moon, Sun, ChevronDown, User, Menu, X } from 'lucide-react';
+import { LogOut, Send, ArrowUpDown, History, Shield, Trophy, Moon, Sun, Menu, X } from 'lucide-react';
 import { BitcoinPriceChart } from '../components/BitcoinPriceChart';
 
 
