@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, connectAuthEmulator } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -21,9 +21,9 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.addScope('email');
 googleProvider.addScope('profile');
 
-// Development: Connect to Auth Emulator if in development
-if (import.meta.env.DEV && !auth.emulatorConfig) {
-  connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
-}
+// Development: Auth emulator can be enabled later if needed
+// if (import.meta.env.DEV && !auth.emulatorConfig) {
+//   connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+// }
 
 export default app;

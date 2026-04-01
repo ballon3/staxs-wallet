@@ -1,14 +1,11 @@
 import { 
   signInWithPopup, 
   signOut as firebaseSignOut,
-  onAuthStateChanged,
-  User,
-  GoogleAuthProvider,
-  AuthError,
-  UserCredential
+  onAuthStateChanged
 } from 'firebase/auth';
-import { auth, googleProvider } from '@/lib/firebase';
-import { api } from '@/lib/api';
+import type { User, AuthError, UserCredential } from 'firebase/auth';
+import { auth, googleProvider } from '../lib/firebase';
+import { authApi } from '../lib/api';
 
 export interface FirebaseAuthUser {
   uid: string;
@@ -45,7 +42,7 @@ export async function signInWithGoogle(): Promise<GoogleAuthResult> {
     
     // Send token to backend for verification and user creation/login
     try {
-      const backendResponse = await api.auth.googleLogin(idToken);
+      const backendResponse = await authApi.googleLogin(idToken);
       
       return {
         success: true,

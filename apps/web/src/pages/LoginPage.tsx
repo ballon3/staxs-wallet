@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -73,12 +74,28 @@ const LoginPage: React.FC = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              {error && (
-                <div className="text-red-600 text-sm bg-red-50 p-3 rounded">
-                  {error}
+            <div className="space-y-6">
+              {/* Google Sign In */}
+              <div className="space-y-3">
+                <GoogleSignInButton disabled={loginMutation.isPending} />
+                
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-white px-2 text-muted-foreground">Or continue with email</span>
+                  </div>
                 </div>
-              )}
+              </div>
+
+              {/* Email/Password Form */}
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                {error && (
+                  <div className="text-red-600 text-sm bg-red-50 p-3 rounded">
+                    {error}
+                  </div>
+                )}
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
@@ -106,14 +123,15 @@ const LoginPage: React.FC = () => {
                 )}
               </div>
 
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={loginMutation.isPending}
-              >
-                {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
-              </Button>
-            </form>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={loginMutation.isPending}
+                >
+                  {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
+                </Button>
+              </form>
+            </div>
           </CardContent>
         </Card>
       </div>
