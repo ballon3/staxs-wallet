@@ -6,6 +6,7 @@ using Staxs.Wallet.Domain.Entities;
 using Staxs.Wallet.Domain.Enums;
 using Staxs.Wallet.Infrastructure.Data;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Staxs.Wallet.Infrastructure.Services;
 
@@ -167,12 +168,17 @@ public class AuthService : IAuthService
             if (user == null)
             {
                 _logger.LogInformation("Creating new user from Google account: {Email}", email);
+                var baseUsername = !string.IsNullOrWhiteSpace(name)
+                    ? name
+                    : email.Split('@')[0];
+                var uniqueUsername = await GenerateUniqueUsernameAsync(baseUsername);
+
                 // Create new user from Google account
                 user = new User
                 {
                     Id = Guid.NewGuid(),
                     Email = email,
-                    Username = name ?? email.Split('@')[0],
+                    Username = uniqueUsername,
                     PasswordHash = string.Empty, // No password for Google auth users
                     Role = UserRole.User,
                     Status = UserStatus.Active,
@@ -222,6 +228,40 @@ public class AuthService : IAuthService
             _logger.LogError(ex, "Google authentication failed with exception: {Message}", ex.Message);
             throw new InvalidOperationException("Google authentication failed: " + ex.Message);
         }
+    }
+
+    private async Task<string> GenerateUniqueUsernameAsync(string baseUsername)
+    {
+        const int maxLength = 50;
+        var normalized = NormalizeUsername(baseUsername);
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            normalized = "user";
+        }
+
+        normalized = normalized.Length > maxLength ? normalized[..maxLength] : normalized;
+
+        var username = normalized;
+        var suffix = 0;
+
+        while (await _context.Users.AnyAsync(u => u.Username == username))
+        {
+            suffix++;
+            var suffixText = suffix.ToString();
+            var trimmedBaseLength = Math.Max(1, maxLength - suffixText.Length);
+            var trimmedBase = normalized.Length > trimmedBaseLength
+                ? normalized[..trimmedBaseLength]
+                : normalized;
+            username = $"{trimmedBase}{suffixText}";
+        }
+
+        return username;
+    }
+
+    private static string NormalizeUsername(string input)
+    {
+        var sanitized = Regex.Replace(input.ToLowerInvariant(), "[^a-z0-9]", string.Empty);
+        return string.IsNullOrWhiteSpace(sanitized) ? "user" : sanitized;
     }
 
     public async Task<UserProfileDto> GetUserProfileAsync(Guid userId)
