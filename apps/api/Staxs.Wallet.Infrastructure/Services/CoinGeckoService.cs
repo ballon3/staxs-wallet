@@ -48,7 +48,7 @@ public class CoinGeckoService : ICoinGeckoService
         }
     }
 
-    public async Task<Dictionary<string, decimal>> GetCurrentPricesAsync(string[] currencies = null)
+    public async Task<Dictionary<string, decimal>> GetCurrentPricesAsync(string[]? currencies = null)
     {
         currencies ??= new[] { "usd", "eur" };
         

@@ -105,8 +105,8 @@ public class AuthService : IAuthService
 
             // Basic token parsing (NOT SECURE - for development only)
             // In production, use Google.Apis.Auth.GoogleJsonWebSignature.ValidateAsync()
-            string email = null;
-            string name = null;
+            string? email = null;
+            string? name = null;
             
             try
             {
@@ -125,9 +125,9 @@ public class AuthService : IAuthService
                     var tokenData = JsonSerializer.Deserialize<Dictionary<string, object>>(json);
                     
                     if (tokenData?.ContainsKey("email") == true)
-                        email = tokenData["email"].ToString();
+                        email = tokenData["email"]?.ToString();
                     if (tokenData?.ContainsKey("name") == true)
-                        name = tokenData["name"].ToString();
+                        name = tokenData["name"]?.ToString();
                 }
             }
             catch
