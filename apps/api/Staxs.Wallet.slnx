@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Staxs.Wallet.Api/Staxs.Wallet.Api.csproj" />
+  <Project Path="Staxs.Wallet.Application/Staxs.Wallet.Application.csproj" />
+  <Project Path="Staxs.Wallet.Domain/Staxs.Wallet.Domain.csproj" />
+  <Project Path="Staxs.Wallet.Infrastructure/Staxs.Wallet.Infrastructure.csproj" />
+  <Project Path="Staxs.Wallet.Tests/Staxs.Wallet.Tests.csproj" />
+</Solution>
