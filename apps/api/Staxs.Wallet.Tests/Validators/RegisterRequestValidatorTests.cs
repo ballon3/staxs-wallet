@@ -36,7 +36,7 @@ public class RegisterRequestValidatorTests
     [Theory]
     [InlineData("", "Email is required")]
     [InlineData("invalid-email", "Email must be a valid email address")]
-    [InlineData("a".PadRight(255, 'a') + "@test.com", "Email must not exceed 254 characters")]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@test.com", "Email must not exceed 254 characters")]
     public void Register_WithInvalidEmail_ShouldHaveValidationError(string email, string expectedError)
     {
         // Arrange
@@ -58,7 +58,7 @@ public class RegisterRequestValidatorTests
     [Theory]
     [InlineData("", "Username is required")]
     [InlineData("a", "Username must be between 2 and 50 characters")]
-    [InlineData("a".PadRight(51, 'a'), "Username must be between 2 and 50 characters")]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "Username must be between 2 and 50 characters")]
     [InlineData("user@name", "Username can only contain letters, numbers, dots, hyphens, and underscores")]
     public void Register_WithInvalidUsername_ShouldHaveValidationError(string username, string expectedError)
     {
@@ -81,7 +81,7 @@ public class RegisterRequestValidatorTests
     [Theory]
     [InlineData("", "Password is required")]
     [InlineData("short", "Password must be at least 8 characters long")]
-    [InlineData("a".PadRight(129, 'a'), "Password must not exceed 128 characters")]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "Password must not exceed 128 characters")]
     [InlineData("password", "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character")]
     [InlineData("PASSWORD123!", "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character")]
     [InlineData("Password", "Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character")]
