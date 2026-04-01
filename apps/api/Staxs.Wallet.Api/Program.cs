@@ -1,6 +1,8 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Staxs.Wallet.Api.Middleware;
 using Staxs.Wallet.Application.Services;
 using Staxs.Wallet.Infrastructure.Data;
 using Staxs.Wallet.Infrastructure.Services;
@@ -55,6 +57,9 @@ builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Register FluentValidation
+builder.Services.AddValidatorsFromAssemblyContaining<Staxs.Wallet.Application.DTOs.Auth.RegisterRequest>();
+
 // Register application services
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -80,6 +85,8 @@ builder.Services.AddHealthChecks();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
+app.UseGlobalExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

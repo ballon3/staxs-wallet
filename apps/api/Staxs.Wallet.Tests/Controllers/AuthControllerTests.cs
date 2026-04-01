@@ -1,4 +1,6 @@
 using FluentAssertions;
+using FluentValidation;
+using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -13,12 +15,22 @@ namespace Staxs.Wallet.Tests.Controllers;
 public class AuthControllerTests
 {
     private readonly Mock<IAuthService> _authServiceMock;
+    private readonly Mock<IValidator<RegisterRequest>> _registerValidatorMock;
+    private readonly Mock<IValidator<LoginRequest>> _loginValidatorMock;
     private readonly AuthController _controller;
 
     public AuthControllerTests()
     {
         _authServiceMock = new Mock<IAuthService>();
-        _controller = new AuthController(_authServiceMock.Object);
+        _registerValidatorMock = new Mock<IValidator<RegisterRequest>>();
+        _loginValidatorMock = new Mock<IValidator<LoginRequest>>();
+        _controller = new AuthController(_authServiceMock.Object, _registerValidatorMock.Object, _loginValidatorMock.Object);
+        
+        // Setup validators to return success by default
+        _registerValidatorMock.Setup(v => v.ValidateAsync(It.IsAny<RegisterRequest>(), default))
+            .ReturnsAsync(new ValidationResult());
+        _loginValidatorMock.Setup(v => v.ValidateAsync(It.IsAny<LoginRequest>(), default))
+            .ReturnsAsync(new ValidationResult());
     }
 
     [Fact]
