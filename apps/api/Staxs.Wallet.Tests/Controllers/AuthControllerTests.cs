@@ -17,6 +17,7 @@ public class AuthControllerTests
     private readonly Mock<IAuthService> _authServiceMock;
     private readonly Mock<IValidator<RegisterRequest>> _registerValidatorMock;
     private readonly Mock<IValidator<LoginRequest>> _loginValidatorMock;
+    private readonly Mock<IValidator<GoogleLoginRequest>> _googleLoginValidatorMock;
     private readonly AuthController _controller;
 
     public AuthControllerTests()
@@ -24,12 +25,19 @@ public class AuthControllerTests
         _authServiceMock = new Mock<IAuthService>();
         _registerValidatorMock = new Mock<IValidator<RegisterRequest>>();
         _loginValidatorMock = new Mock<IValidator<LoginRequest>>();
-        _controller = new AuthController(_authServiceMock.Object, _registerValidatorMock.Object, _loginValidatorMock.Object);
+        _googleLoginValidatorMock = new Mock<IValidator<GoogleLoginRequest>>();
+        _controller = new AuthController(
+            _authServiceMock.Object, 
+            _registerValidatorMock.Object, 
+            _loginValidatorMock.Object,
+            _googleLoginValidatorMock.Object);
         
         // Setup validators to return success by default
         _registerValidatorMock.Setup(v => v.ValidateAsync(It.IsAny<RegisterRequest>(), default))
             .ReturnsAsync(new ValidationResult());
         _loginValidatorMock.Setup(v => v.ValidateAsync(It.IsAny<LoginRequest>(), default))
+            .ReturnsAsync(new ValidationResult());
+        _googleLoginValidatorMock.Setup(v => v.ValidateAsync(It.IsAny<GoogleLoginRequest>(), default))
             .ReturnsAsync(new ValidationResult());
     }
 
