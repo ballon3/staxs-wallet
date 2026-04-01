@@ -1,17 +1,30 @@
-# Temporary files
-.DS_Store
-*.tmp
-*.swp
-*~
+# .NET build artifacts
+**/bin/
+**/obj/
+*.user
+*.rsuser
+*.suo
+*.pdb
+*.dll
+*.exe
 
-# Node/UI build artifacts (if UI is embedded)
-node_modules/
-dist/
-build/
+# Visual Studio / Rider / editors
+.vs/
+.idea/
+.vscode/
 
-# Local development
-.env.local
+# Frontend
+**/node_modules/
+**/dist/
+coverage/
+
+# Logs
 *.log
 
-# System files
-Thumbs.db
+# Environment
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
