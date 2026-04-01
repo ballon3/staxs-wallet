@@ -111,11 +111,15 @@ export default function PaymentHistory({ limit }: PaymentHistoryProps) {
                     {payment.direction === 'credit' ? '+' : '-'}
                     {formatCurrency(payment.amount, payment.currency)}
                   </div>
-                  {payment.counterpartyUsername && (
+                  {payment.type === 'conversion' ? (
+                    <div className="text-xs text-gray-500">
+                      Currency Conversion
+                    </div>
+                  ) : payment.counterpartyUsername ? (
                     <div className="text-xs text-gray-500">
                       {payment.direction === 'credit' ? 'from' : 'to'} @{payment.counterpartyUsername}
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
             ))}

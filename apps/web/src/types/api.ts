@@ -99,6 +99,21 @@ export interface PaymentHistoryItem {
   createdAt: string;
 }
 
+// Currency Conversion Types
+export interface ConversionRequest {
+  fromCurrency: string;
+  toCurrency: string;
+  amount: number;
+}
+
+export interface ConversionResponse {
+  success: boolean;
+  referenceGroupId: string;
+  rate: number;
+  fromAmount: number;
+  toAmount: number;
+}
+
 // Common API Response wrapper
 export interface ApiResponse<T = any> {
   data?: T;

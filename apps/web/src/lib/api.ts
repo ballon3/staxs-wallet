@@ -7,7 +7,9 @@ import type {
   UserSearchResult,
   SendMoneyRequest,
   SendMoneyResponse,
-  PaymentHistoryItem
+  PaymentHistoryItem,
+  ConversionRequest,
+  ConversionResponse
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
@@ -104,6 +106,22 @@ export const p2pApi = {
 
   getPaymentHistory: async (): Promise<PaymentHistoryItem[]> => {
     return fetchApi('/api/payments/history');
+  },
+};
+
+// Currency Conversion API
+export const conversionApi = {
+  convertCurrency: async (data: ConversionRequest): Promise<ConversionResponse> => {
+    return fetchApi('/api/conversions', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  getExchangeRate: async (fromCurrency: string, toCurrency: string): Promise<number> => {
+    const encodedFrom = encodeURIComponent(fromCurrency);
+    const encodedTo = encodeURIComponent(toCurrency);
+    return fetchApi(`/api/conversions/rate?fromCurrency=${encodedFrom}&toCurrency=${encodedTo}`);
   },
 };
 

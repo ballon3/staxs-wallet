@@ -1,10 +1,43 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ConversionForm from '../components/ConversionForm';
+import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { ArrowLeft, ArrowUpDown } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function ConvertPage() {
   const navigate = useNavigate();
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+
+  const handleSuccess = () => {
+    setShowSuccessMessage(true);
+    // Auto-hide success message and redirect after 3 seconds
+    setTimeout(() => {
+      setShowSuccessMessage(false);
+      navigate('/dashboard');
+    }, 3000);
+  };
+
+  const handleCancel = () => {
+    navigate('/dashboard');
+  };
+
+  if (showSuccessMessage) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <Card className="p-8 max-w-md mx-auto text-center">
+          <div className="text-green-600 text-6xl mb-4">✓</div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Conversion Successful!</h2>
+          <p className="text-gray-600 mb-4">
+            Your currency conversion has been completed successfully. You will be redirected to the dashboard shortly.
+          </p>
+          <Button onClick={() => navigate('/dashboard')} className="w-full">
+            Go to Dashboard
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -33,45 +66,7 @@ export default function ConvertPage() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">
-          <Card className="max-w-md mx-auto">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
-                <ArrowUpDown className="h-8 w-8 text-blue-600" />
-              </div>
-              <CardTitle>Currency Conversion</CardTitle>
-              <CardDescription>
-                Convert between your BTC, USD, and EUR balances
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <div className="text-sm text-gray-600 bg-amber-50 border border-amber-200 rounded-lg p-4">
-                <div className="font-medium text-amber-800 mb-2">Coming Soon</div>
-                <div>
-                  Currency conversion functionality is currently being developed. 
-                  You'll be able to convert between BTC, USD, and EUR using real-time exchange rates.
-                </div>
-              </div>
-              
-              <div className="space-y-2 text-sm text-gray-600">
-                <div className="text-left">
-                  <strong>Planned Features:</strong>
-                </div>
-                <ul className="text-left list-disc list-inside space-y-1">
-                  <li>Convert between BTC, USD, and EUR</li>
-                  <li>Real-time exchange rate display</li>
-                  <li>Conversion preview with fees</li>
-                  <li>Transaction history tracking</li>
-                </ul>
-              </div>
-
-              <Button 
-                onClick={() => navigate('/dashboard')} 
-                className="w-full mt-6"
-              >
-                Return to Dashboard
-              </Button>
-            </CardContent>
-          </Card>
+          <ConversionForm onSuccess={handleSuccess} onCancel={handleCancel} />
         </div>
       </main>
     </div>
