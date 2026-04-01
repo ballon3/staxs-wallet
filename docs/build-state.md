@@ -226,6 +226,8 @@
 **Ready for production use** with comprehensive admin functionality! 🎉
 
 ## Recently Completed ✅
+- ✅ **Inactive Account Auto-Freeze Backend**: Added hosted background monitor plus service logic to freeze non-admin users inactive beyond configured threshold and write audit entries
+- ✅ **Auto-Freeze Tests**: Added service tests covering freeze-on-inactivity and skip-on-recent-activity behavior
 - ✅ **Admin Features Complete**: Full admin functionality with top-up, ban/freeze/unfreeze users, proper authorization, and transaction blocking
 - ✅ **CoinGecko API Integration Fixed**: Live exchange rates working in dashboard with proper HTTP client configuration
 - ✅ **P2P Transfers Backend**: Complete user search, money transfers, payment history APIs
@@ -245,10 +247,34 @@
 - Ledger-based balance tracking with atomic transaction handling  
 - All balance changes recorded as transactions
 - Banned/frozen user guards in place
+- Background inactivity monitor freezes stale accounts on a schedule using `AUTO_FREEZE_INACTIVITY_DAYS` and `AUTO_FREEZE_CHECK_INTERVAL_MINUTES`
 - **Environment Configuration**: Secure .env-based credential management
 - **Price Data Management**: Smart caching with PriceHistory entity and 2-hour freshness
 - **External API Integration**: CoinGecko with comprehensive fallback system
 - **Exchange Rates**: Live rates with intelligent fallback (BTC/USD: 70k, BTC/EUR: 64.5k, USD/EUR: 0.92)
+
+## Current checkpoint
+
+### What was created
+- `InactiveAccountService` to evaluate inactivity and freeze eligible users
+- `InactiveAccountMonitorService` hosted background worker to run the freeze cycle on a schedule
+- Tests for inactive-account freeze behavior
+
+### What is working
+- Backend builds successfully
+- Auto-freeze logic freezes active non-admin users with no transactions in the configured inactivity window
+- Auto-freeze writes `AdminAction` audit records
+- Targeted tests pass: `InactiveAccountServiceTests`
+
+### What is incomplete
+- No admin/reporting endpoint yet to inspect auto-freeze activity directly
+- Not yet validated in deployed dev environment after background worker rollout
+- Frontend route 404 issue is separate from backend and still needs hosting rewrite verification
+
+### Next 3 tasks
+1. Deploy dev backend and verify hosted auto-freeze worker runs in environment logs
+2. Add an admin-facing view/report for auto-freeze audit events if needed
+3. Resolve frontend hosting rewrites so `/login` and `/dashboard` stop intermittently 404ing
 
 ## Notes
 - Use Uniswap-inspired clarity for convert UI later
