@@ -15,7 +15,7 @@ public class CoinGeckoService : ICoinGeckoService
     private readonly AppDbContext _context;
     private readonly ILogger<CoinGeckoService> _logger;
     private readonly string _apiKey;
-    private readonly string _baseUrl = "https://api.coingecko.com/api/v3";
+    private readonly string _baseUrl;
     
     // Simple in-memory cache to avoid rate limits.
     // Instance-level to avoid cross-test contamination.
@@ -32,20 +32,24 @@ public class CoinGeckoService : ICoinGeckoService
         _context = context;
         _logger = logger;
         _apiKey = Environment.GetEnvironmentVariable("COINGECKO_API_KEY") ?? "";
+        _baseUrl = Environment.GetEnvironmentVariable("COINGECKO_BASE_URL") ?? "https://api.coingecko.com/api/v3";
 
         // Set up HttpClient headers only - we'll use full URLs
         _httpClient.DefaultRequestHeaders.Add("User-Agent", "StaxsWallet/1.0");
         if (!string.IsNullOrEmpty(_apiKey))
         {
-            // Use the correct header for Pro API keys
-            if (_apiKey.StartsWith("CG-"))
+            // CoinGecko uses different base URLs/headers depending on plan.
+            // Default to demo (api.coingecko.com + x-cg-demo-api-key). For Pro, set:
+            // COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3 and/or COINGECKO_API_KEY_HEADER=x-cg-pro-api-key
+            var headerName = Environment.GetEnvironmentVariable("COINGECKO_API_KEY_HEADER");
+            if (string.IsNullOrWhiteSpace(headerName))
             {
-                _httpClient.DefaultRequestHeaders.Add("x-cg-pro-api-key", _apiKey);
+                headerName = _baseUrl.Contains("pro-api.coingecko.com", StringComparison.OrdinalIgnoreCase)
+                    ? "x-cg-pro-api-key"
+                    : "x-cg-demo-api-key";
             }
-            else
-            {
-                _httpClient.DefaultRequestHeaders.Add("x-cg-demo-api-key", _apiKey);
-            }
+
+            _httpClient.DefaultRequestHeaders.TryAddWithoutValidation(headerName, _apiKey);
         }
     }
 

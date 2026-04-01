@@ -17,7 +17,7 @@ if (File.Exists(envPath))
 {
     Env.Load(envPath);
     Console.WriteLine($"Loaded .env file from: {envPath}");
-    Console.WriteLine($"COINGECKO_API_KEY loaded: {Environment.GetEnvironmentVariable("COINGECKO_API_KEY")?.Substring(0, 10)}...");
+    Console.WriteLine($"COINGECKO_API_KEY loaded: {!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COINGECKO_API_KEY"))}");
 }
 else
 {
