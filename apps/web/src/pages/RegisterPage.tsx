@@ -124,21 +124,24 @@ const RegisterPage: React.FC = () => {
   useEffect(() => {
     if (isEmailValid && !showEmailSuccess) {
       setShowEmailSuccess(true);
-      setTimeout(() => setShowEmailSuccess(false), 2000);
+      const timeout = setTimeout(() => setShowEmailSuccess(false), 2000);
+      return () => clearTimeout(timeout);
     }
   }, [isEmailValid, showEmailSuccess]);
 
   useEffect(() => {
     if (isUsernameValid && !showUsernameSuccess) {
       setShowUsernameSuccess(true);
-      setTimeout(() => setShowUsernameSuccess(false), 2000);
+      const timeout = setTimeout(() => setShowUsernameSuccess(false), 2000);
+      return () => clearTimeout(timeout);
     }
   }, [isUsernameValid, showUsernameSuccess]);
 
   useEffect(() => {
     if (isPasswordValid && !showPasswordSuccess) {
       setShowPasswordSuccess(true);
-      setTimeout(() => setShowPasswordSuccess(false), 2000);
+      const timeout = setTimeout(() => setShowPasswordSuccess(false), 2000);
+      return () => clearTimeout(timeout);
     }
   }, [isPasswordValid, showPasswordSuccess]);
 
