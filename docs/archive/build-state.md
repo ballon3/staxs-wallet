@@ -126,7 +126,7 @@
 - ✅ Build dashboard page with balance cards and recent transactions
 - ✅ Add environment configuration for API base URL
 - ✅ Build successful with all TypeScript checks passing
-- ✅ Dev server running on http://localhost:5174
+- ✅ Dev server running on `http://localhost:5174`
 - ✅ **P2P Transfer UI Components**: User search with debounced input, comprehensive send money form, payment history display
 - ✅ **All Required Routes**: /send, /payments, /convert, /bounties, /admin with proper authentication protection
 - ✅ **Dashboard Integration**: Quick action buttons and "View All" payments link

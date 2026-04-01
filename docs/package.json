@@ -1,0 +1,14 @@
+{
+  "name": "staxs-wallet-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs:dev": "vitepress dev . --port 5175",
+    "docs:build": "vitepress build .",
+    "docs:preview": "vitepress preview . --port 5175"
+  },
+  "devDependencies": {
+    "markdown-it-mermaid": "^0.2.5",
+    "vitepress": "^1.6.4"
+  }
+}

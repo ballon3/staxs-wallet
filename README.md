@@ -126,12 +126,7 @@ Seeded on first run of the API:
 
 ## Documentation
 
-All markdown references live under [`/docs`](./docs). Key entries:
-
-- `deployment-guide.md` – Railway + Vercel configuration
-- `dev-environment-setup.md` – dev.staxs.dev setup + DNS steps
-- `domain-setup-guide.md` / `squarespace-dns-checklist.md`
-- `review-and-test-workflow.md` – end-to-end QA process
+All markdown references live under [`/docs`](./docs). Start with [`docs/README.md`](./docs/README.md).
 
 ## Docker Verification
 
