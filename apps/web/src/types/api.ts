@@ -125,6 +125,32 @@ export interface CurrentPrices {
   eur: number;
 }
 
+// Admin Types
+export interface TopUpRequest {
+  userId: string;
+  currency: string;
+  amount: number;
+  description: string;
+}
+
+export interface TopUpResponse {
+  success: boolean;
+  transactionId?: string;
+  newBalance: number;
+}
+
+export interface UserActionResponse {
+  success: boolean;
+  message: string;
+}
+
+// Extended User type for admin operations
+export interface AdminUser extends User {
+  status: string;
+  isFrozen: boolean;
+  createdAt: string;
+}
+
 // Common API Response wrapper
 export interface ApiResponse<T = any> {
   data?: T;

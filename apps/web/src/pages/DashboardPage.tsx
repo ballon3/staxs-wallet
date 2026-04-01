@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { dashboardApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { isAdmin } from '../constants/roles';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { LogOut, Send, ArrowUpDown, History } from 'lucide-react';
+import { LogOut, Send, ArrowUpDown, History, Shield } from 'lucide-react';
 import { BitcoinPriceChart } from '../components/BitcoinPriceChart';
 
 const DashboardPage: React.FC = () => {
@@ -66,14 +67,26 @@ const DashboardPage: React.FC = () => {
               <h1 className="text-3xl font-bold text-gray-900">Staxs Wallet</h1>
               <p className="text-sm text-gray-600">Welcome back, {user?.username}</p>
             </div>
-            <Button
-              variant="outline"
-              onClick={logout}
-              className="flex items-center gap-2"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </Button>
+            <div className="flex items-center gap-3">
+              {isAdmin(user?.role) && (
+                <Button
+                  variant="outline"
+                  onClick={() => navigate('/admin')}
+                  className="flex items-center gap-2 border-blue-200 text-blue-700 hover:bg-blue-50"
+                >
+                  <Shield className="h-4 w-4" />
+                  Admin Panel
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                onClick={logout}
+                className="flex items-center gap-2"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </header>

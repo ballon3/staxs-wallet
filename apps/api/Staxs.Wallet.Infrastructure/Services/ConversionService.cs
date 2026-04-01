@@ -66,6 +66,12 @@ public class ConversionService : IConversionService
                 throw new UnauthorizedAccessException("User not found or inactive");
             }
 
+            // Check if user is frozen
+            if (user.IsFrozen)
+            {
+                throw new InvalidOperationException("Your account is frozen and cannot make conversions");
+            }
+
             // Get user's FROM wallet account
             var fromAccount = await _context.WalletAccounts
                 .FirstOrDefaultAsync(wa => wa.UserId == userId && wa.Currency == fromCurrency);
@@ -87,7 +93,13 @@ public class ConversionService : IConversionService
             // Check user has sufficient funds
             if (fromAccount.Balance < request.Amount)
             {
-                throw new InvalidOperationException($"Insufficient {fromCurrency} balance. Available: {fromAccount.Balance}, Required: {request.Amount}");
+                // Format the numbers nicely for user display
+                var availableFormatted = fromCurrency == Currency.BTC ? 
+                    $"{fromAccount.Balance:F8}" : $"{fromAccount.Balance:N2}";
+                var requiredFormatted = fromCurrency == Currency.BTC ? 
+                    $"{request.Amount:F8}" : $"{request.Amount:N2}";
+                    
+                throw new InvalidOperationException($"You don't have enough {fromCurrency}. Available: {availableFormatted}, Required: {requiredFormatted}");
             }
 
             // Get exchange rate
@@ -214,29 +226,24 @@ public class ConversionService : IConversionService
         {
             try
             {
-                var liveRates = await _coinGeckoService.GetExchangeRatesAsync();
-                var rateKey = $"{fromCurrency}_{toCurrency}".ToUpper();
+                // Use the working current prices endpoint instead of the failing exchange_rates endpoint
+                var currentPrices = await _coinGeckoService.GetCurrentPricesAsync(new[] { "usd", "eur" });
                 
-                if (liveRates.TryGetValue(rateKey, out var liveRate))
+                if (currentPrices.Count > 0)
                 {
-                    _logger.LogInformation("Using live CoinGecko rate for {From} to {To}: {Rate}", 
-                        fromCurrency, toCurrency, liveRate);
-                    return liveRate;
-                }
-
-                // Try reverse rate
-                var reverseKey = $"{toCurrency}_{fromCurrency}".ToUpper();
-                if (liveRates.TryGetValue(reverseKey, out var reverseLiveRate))
-                {
-                    var rate = 1m / reverseLiveRate;
-                    _logger.LogInformation("Using inverse live CoinGecko rate for {From} to {To}: {Rate}", 
-                        fromCurrency, toCurrency, rate);
-                    return rate;
+                    // Calculate rate based on current BTC prices
+                    var rate = CalculateRateFromPrices(currentPrices, fromCurrency, toCurrency);
+                    if (rate.HasValue)
+                    {
+                        _logger.LogInformation("Using live CoinGecko price-based rate for {From} to {To}: {Rate}", 
+                            fromCurrency, toCurrency, rate.Value);
+                        return rate.Value;
+                    }
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to get live rates from CoinGecko, falling back to database");
+                _logger.LogWarning(ex, "Failed to get live prices from CoinGecko, falling back to database");
             }
         }
 
@@ -287,5 +294,51 @@ public class ConversionService : IConversionService
         }
 
         throw new InvalidOperationException($"Exchange rate not found for {fromCurrency} to {toCurrency}");
+    }
+
+    private decimal? CalculateRateFromPrices(Dictionary<string, decimal> prices, string fromCurrency, string toCurrency)
+    {
+        var fromCur = fromCurrency.ToUpper();
+        var toCur = toCurrency.ToUpper();
+
+        // Handle BTC conversions using current prices
+        if (fromCur == "BTC" && toCur == "USD" && prices.TryGetValue("USD", out var btcToUsd))
+        {
+            return btcToUsd;
+        }
+        
+        if (fromCur == "BTC" && toCur == "EUR" && prices.TryGetValue("EUR", out var btcToEur))
+        {
+            return btcToEur;
+        }
+        
+        if (fromCur == "USD" && toCur == "BTC" && prices.TryGetValue("USD", out var usdToBtc))
+        {
+            return 1m / usdToBtc;
+        }
+        
+        if (fromCur == "EUR" && toCur == "BTC" && prices.TryGetValue("EUR", out var eurToBtc))
+        {
+            return 1m / eurToBtc;
+        }
+
+        // Handle USD/EUR conversion
+        if (fromCur == "USD" && toCur == "EUR" && 
+            prices.TryGetValue("USD", out var btcUsd) && 
+            prices.TryGetValue("EUR", out var btcEur))
+        {
+            // USD to EUR = EUR_per_BTC / USD_per_BTC
+            return btcEur / btcUsd;
+        }
+        
+        if (fromCur == "EUR" && toCur == "USD" && 
+            prices.TryGetValue("USD", out var btcUsdReverse) && 
+            prices.TryGetValue("EUR", out var btcEurReverse))
+        {
+            // EUR to USD = USD_per_BTC / EUR_per_BTC
+            return btcUsdReverse / btcEurReverse;
+        }
+
+        return null;
     }
 }

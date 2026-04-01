@@ -88,7 +88,15 @@ public class PriceService : IPriceService
     {
         try
         {
-            return await _coinGeckoService.GetCurrentPricesAsync(new[] { "usd", "eur" });
+            var prices = await _coinGeckoService.GetCurrentPricesAsync(new[] { "usd", "eur" });
+            
+            // If we got live prices, update the exchange rates in the database for dashboard use
+            if (prices.Count > 0)
+            {
+                _ = Task.Run(() => UpdateExchangeRatesFromPricesAsync(prices));
+            }
+            
+            return prices;
         }
         catch (Exception ex)
         {
@@ -157,6 +165,81 @@ public class PriceService : IPriceService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to cache price history for {CoinId}/{Currency}", coinId, vsCurrency);
+        }
+    }
+
+    private async Task UpdateExchangeRatesFromPricesAsync(Dictionary<string, decimal> prices)
+    {
+        try
+        {
+            var now = DateTime.UtcNow;
+            var validUntil = now.AddHours(1); // Rates valid for 1 hour
+
+            // Deactivate old rates
+            var oldRates = await _context.ExchangeRates
+                .Where(er => er.IsActive)
+                .ToListAsync();
+            
+            foreach (var oldRate in oldRates)
+            {
+                oldRate.IsActive = false;
+            }
+
+            // Create new rates from the live prices
+            var newRates = new List<ExchangeRate>();
+
+            if (prices.TryGetValue("USD", out var btcUsd))
+            {
+                newRates.Add(new ExchangeRate
+                {
+                    Id = Guid.NewGuid(),
+                    FromCurrency = Currency.BTC,
+                    ToCurrency = Currency.USD,
+                    Rate = btcUsd,
+                    CreatedAt = now,
+                    ValidUntil = validUntil,
+                    IsActive = true
+                });
+            }
+
+            if (prices.TryGetValue("EUR", out var btcEur))
+            {
+                newRates.Add(new ExchangeRate
+                {
+                    Id = Guid.NewGuid(),
+                    FromCurrency = Currency.BTC,
+                    ToCurrency = Currency.EUR,
+                    Rate = btcEur,
+                    CreatedAt = now,
+                    ValidUntil = validUntil,
+                    IsActive = true
+                });
+            }
+
+            // Calculate USD/EUR rate from BTC rates if we have both
+            if (prices.TryGetValue("USD", out var usdPrice) && prices.TryGetValue("EUR", out var eurPrice))
+            {
+                var usdToEur = eurPrice / usdPrice; // USD to EUR = EUR_per_BTC / USD_per_BTC
+                newRates.Add(new ExchangeRate
+                {
+                    Id = Guid.NewGuid(),
+                    FromCurrency = Currency.USD,
+                    ToCurrency = Currency.EUR,
+                    Rate = usdToEur,
+                    CreatedAt = now,
+                    ValidUntil = validUntil,
+                    IsActive = true
+                });
+            }
+
+            _context.ExchangeRates.AddRange(newRates);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Updated {Count} exchange rates from live CoinGecko prices", newRates.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update exchange rates from live prices");
         }
     }
 }

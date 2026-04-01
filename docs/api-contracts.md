@@ -423,6 +423,8 @@ Cache price history data for faster retrieval (admin/background operation).
 
 ## POST /api/admin/topups
 
+Admin-only endpoint to credit a user's account.
+
 ### Request
 
 ```json
@@ -438,7 +440,9 @@ Cache price history data for faster retrieval (admin/background operation).
 
 ```json
 {
-  "success": true
+  "success": true,
+  "transactionId": "uuid",
+  "newBalance": 1500.0
 }
 ```
 
@@ -446,15 +450,44 @@ Cache price history data for faster retrieval (admin/background operation).
 
 ## POST /api/admin/users/{userId}/ban
 
-## POST /api/admin/users/{userId}/freeze
-
-## POST /api/admin/users/{userId}/unfreeze
+Admin can ban a user. Banned users cannot log in.
 
 ### Response
 
 ```json
 {
-  "success": true
+  "success": true,
+  "message": "User ryan has been banned successfully"
+}
+```
+
+---
+
+## POST /api/admin/users/{userId}/freeze
+
+Admin can freeze an account. Frozen accounts cannot make transactions but can receive them.
+
+### Response
+
+```json
+{
+  "success": true,
+  "message": "User ryan has been frozen successfully"
+}
+```
+
+---
+
+## POST /api/admin/users/{userId}/unfreeze
+
+Admin can unfreeze a previously frozen account.
+
+### Response
+
+```json
+{
+  "success": true,
+  "message": "User ryan has been unfrozen successfully"
 }
 ```
 

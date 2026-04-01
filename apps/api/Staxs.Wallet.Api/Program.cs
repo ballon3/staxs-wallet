@@ -1,4 +1,5 @@
 
+using DotNetEnv;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,13 @@ using System.Text;
 var envPath = Path.Combine(Directory.GetCurrentDirectory(), ".env");
 if (File.Exists(envPath))
 {
-    DotNetEnv.Env.Load(envPath);
+    Env.Load(envPath);
+    Console.WriteLine($"Loaded .env file from: {envPath}");
+    Console.WriteLine($"COINGECKO_API_KEY loaded: {Environment.GetEnvironmentVariable("COINGECKO_API_KEY")?.Substring(0, 10)}...");
+}
+else
+{
+    Console.WriteLine($"No .env file found at: {envPath}");
 }
 
 var builder = WebApplication.CreateBuilder(args);
@@ -90,6 +97,7 @@ builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IConversionService, ConversionService>();
 builder.Services.AddScoped<ICoinGeckoService, CoinGeckoService>();
 builder.Services.AddScoped<IPriceService, PriceService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Add CORS
 builder.Services.AddCors(options =>

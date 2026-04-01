@@ -27,8 +27,8 @@ public class ConversionRequestValidator : AbstractValidator<ConversionRequest>
         RuleFor(x => x.Amount)
             .GreaterThan(0)
             .WithMessage("Amount must be greater than zero")
-            .LessThanOrEqualTo(1000000)
-            .WithMessage("Amount cannot exceed 1,000,000");
+            .LessThanOrEqualTo(100000000) // 100M limit - reasonable for validation
+            .WithMessage("Amount cannot exceed 100,000,000");
     }
 
     private static bool BeValidCurrency(string currency)

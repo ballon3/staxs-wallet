@@ -16,6 +16,10 @@ public class CoinGeckoService : ICoinGeckoService
     private readonly ILogger<CoinGeckoService> _logger;
     private readonly string _apiKey;
     private readonly string _baseUrl = "https://api.coingecko.com/api/v3";
+    
+    // Simple in-memory cache to avoid rate limits
+    private static Dictionary<string, decimal>? _cachedPrices;
+    private static DateTime _cacheExpiry = DateTime.MinValue;
 
     public CoinGeckoService(
         HttpClient httpClient,
@@ -28,8 +32,8 @@ public class CoinGeckoService : ICoinGeckoService
         _logger = logger;
         _apiKey = Environment.GetEnvironmentVariable("COINGECKO_API_KEY") ?? "";
 
-        // Set up HttpClient
-        _httpClient.BaseAddress = new Uri(_baseUrl);
+        // Set up HttpClient headers only - we'll use full URLs
+        _httpClient.DefaultRequestHeaders.Add("User-Agent", "StaxsWallet/1.0");
         if (!string.IsNullOrEmpty(_apiKey))
         {
             // Use the correct header for Pro API keys
@@ -47,12 +51,31 @@ public class CoinGeckoService : ICoinGeckoService
     public async Task<Dictionary<string, decimal>> GetCurrentPricesAsync(string[] currencies = null)
     {
         currencies ??= new[] { "usd", "eur" };
+        
+        // Check cache first (valid for 2 minutes to avoid rate limits)
+        if (_cachedPrices != null && DateTime.UtcNow < _cacheExpiry)
+        {
+            _logger.LogInformation("Using cached CoinGecko prices");
+            var cachedResult = new Dictionary<string, decimal>();
+            foreach (var currency in currencies)
+            {
+                if (_cachedPrices.TryGetValue(currency.ToUpper(), out var price))
+                {
+                    cachedResult[currency.ToUpper()] = price;
+                }
+            }
+            if (cachedResult.Count == currencies.Length)
+            {
+                return cachedResult;
+            }
+        }
+        
         var currencyList = string.Join(",", currencies);
         
         try
         {
-            var endpoint = $"/simple/price?ids=bitcoin&vs_currencies={currencyList}&include_24hr_change=true";
-            var response = await _httpClient.GetStringAsync(endpoint);
+            var url = $"{_baseUrl}/simple/price?ids=bitcoin&vs_currencies={currencyList}&include_24hr_change=true";
+            var response = await _httpClient.GetStringAsync(url);
             
             var jsonDoc = JsonDocument.Parse(response);
             var bitcoinData = jsonDoc.RootElement.GetProperty("bitcoin");
@@ -65,6 +88,11 @@ public class CoinGeckoService : ICoinGeckoService
                     prices[currency.ToUpper()] = priceElement.GetDecimal();
                 }
             }
+            
+            // Cache the successful response for 2 minutes
+            _cachedPrices = prices;
+            _cacheExpiry = DateTime.UtcNow.AddMinutes(2);
+            _logger.LogInformation("Cached CoinGecko prices for 2 minutes");
             
             return prices;
         }
@@ -79,8 +107,8 @@ public class CoinGeckoService : ICoinGeckoService
     {
         try
         {
-            var endpoint = $"/coins/{coinId}/market_chart?vs_currency={vsCurrency}&days={days}";
-            var response = await _httpClient.GetStringAsync(endpoint);
+            var url = $"{_baseUrl}/coins/{coinId}/market_chart?vs_currency={vsCurrency}&days={days}";
+            var response = await _httpClient.GetStringAsync(url);
             
             var jsonDoc = JsonDocument.Parse(response);
             var pricesArray = jsonDoc.RootElement.GetProperty("prices");
@@ -111,8 +139,8 @@ public class CoinGeckoService : ICoinGeckoService
     {
         try
         {
-            var endpoint = "/exchange_rates";
-            var response = await _httpClient.GetStringAsync(endpoint);
+            var url = $"{_baseUrl}/exchange_rates";
+            var response = await _httpClient.GetStringAsync(url);
             
             var jsonDoc = JsonDocument.Parse(response);
             var rates = jsonDoc.RootElement.GetProperty("rates");

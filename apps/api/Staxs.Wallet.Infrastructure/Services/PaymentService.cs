@@ -38,6 +38,12 @@ public class PaymentService : IPaymentService
                 throw new UnauthorizedAccessException("Sender not found or inactive");
             }
 
+            // Check if sender is frozen
+            if (sender.IsFrozen)
+            {
+                throw new InvalidOperationException("Your account is frozen and cannot make transactions");
+            }
+
             // Validate recipient exists and is active
             var recipient = await _context.Users
                 .FirstOrDefaultAsync(u => u.Id == request.RecipientUserId && u.Status == UserStatus.Active);
@@ -46,6 +52,8 @@ public class PaymentService : IPaymentService
             {
                 throw new InvalidOperationException("Recipient not found or inactive");
             }
+
+            // Recipients can receive money even if frozen, no additional check needed
 
             // Can't send money to yourself
             if (senderId == request.RecipientUserId)
@@ -74,7 +82,13 @@ public class PaymentService : IPaymentService
             // Check sender has sufficient funds
             if (senderAccount.Balance < request.Amount)
             {
-                throw new InvalidOperationException($"Insufficient {currency} balance. Available: {senderAccount.Balance}, Required: {request.Amount}");
+                // Format the numbers nicely for user display
+                var availableFormatted = currency == Currency.BTC ? 
+                    $"{senderAccount.Balance:F8}" : $"{senderAccount.Balance:N2}";
+                var requiredFormatted = currency == Currency.BTC ? 
+                    $"{request.Amount:F8}" : $"{request.Amount:N2}";
+                    
+                throw new InvalidOperationException($"You don't have enough {currency}. Available: {availableFormatted}, Required: {requiredFormatted}");
             }
 
             // Create reference group ID for this transfer (groups the debit and credit transactions)

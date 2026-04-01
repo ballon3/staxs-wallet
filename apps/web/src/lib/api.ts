@@ -9,7 +9,11 @@ import type {
   SendMoneyResponse,
   PaymentHistoryItem,
   ConversionRequest,
-  ConversionResponse
+  ConversionResponse,
+  TopUpRequest,
+  TopUpResponse,
+  UserActionResponse,
+  AdminUser
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
@@ -122,6 +126,45 @@ export const conversionApi = {
     const encodedFrom = encodeURIComponent(fromCurrency);
     const encodedTo = encodeURIComponent(toCurrency);
     return fetchApi(`/api/conversions/rate?fromCurrency=${encodedFrom}&toCurrency=${encodedTo}`);
+  },
+};
+
+// Admin API functions
+export const adminApi = {
+  topUpUser: async (data: TopUpRequest): Promise<TopUpResponse> => {
+    return fetchApi('/api/admin/topups', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  banUser: async (userId: string): Promise<UserActionResponse> => {
+    return fetchApi(`/api/admin/users/${userId}/ban`, {
+      method: 'POST',
+    });
+  },
+
+  unbanUser: async (userId: string): Promise<UserActionResponse> => {
+    return fetchApi(`/api/admin/users/${userId}/unban`, {
+      method: 'POST',
+    });
+  },
+
+  freezeUser: async (userId: string): Promise<UserActionResponse> => {
+    return fetchApi(`/api/admin/users/${userId}/freeze`, {
+      method: 'POST',
+    });
+  },
+
+  unfreezeUser: async (userId: string): Promise<UserActionResponse> => {
+    return fetchApi(`/api/admin/users/${userId}/unfreeze`, {
+      method: 'POST',
+    });
+  },
+
+  // Get all users for admin management
+  getAllUsers: async (): Promise<AdminUser[]> => {
+    return fetchApi('/api/admin/users');
   },
 };
 

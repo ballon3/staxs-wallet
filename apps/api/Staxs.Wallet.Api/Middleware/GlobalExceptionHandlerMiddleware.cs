@@ -45,6 +45,17 @@ public class GlobalExceptionHandlerMiddleware
             InvalidOperationException invalidOpEx when invalidOpEx.Message.Contains("not found") => 
                 ErrorResponse.NotFound(invalidOpEx.Message),
                 
+            InvalidOperationException invalidOpEx when invalidOpEx.Message.Contains("don't have enough") || 
+                                                      invalidOpEx.Message.Contains("Insufficient") ||
+                                                      invalidOpEx.Message.Contains("not have a") ||
+                                                      invalidOpEx.Message.Contains("Cannot send money to yourself") ||
+                                                      invalidOpEx.Message.Contains("inactive") ||
+                                                      invalidOpEx.Message.Contains("frozen") ||
+                                                      invalidOpEx.Message.Contains("already banned") ||
+                                                      invalidOpEx.Message.Contains("already frozen") ||
+                                                      invalidOpEx.Message.Contains("not currently frozen") => 
+                ErrorResponse.BadRequest(invalidOpEx.Message),
+                
             ArgumentException argEx => ErrorResponse.BadRequest(argEx.Message),
             
             _ => ErrorResponse.InternalServerError("An internal server error occurred")
