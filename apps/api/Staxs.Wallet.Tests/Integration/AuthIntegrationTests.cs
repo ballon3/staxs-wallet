@@ -12,39 +12,15 @@ using Xunit;
 
 namespace Staxs.Wallet.Tests.Integration;
 
-public class AuthIntegrationTests : IClassFixture<WebApplicationFactory<Program>>, IDisposable
+public class AuthIntegrationTests : IClassFixture<TestWebApplicationFactory<Program>>, IDisposable
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly TestWebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
-    private readonly AppDbContext _context;
 
-    public AuthIntegrationTests(WebApplicationFactory<Program> factory)
+    public AuthIntegrationTests(TestWebApplicationFactory<Program> factory)
     {
-        _factory = factory.WithWebHostBuilder(builder =>
-        {
-            builder.ConfigureServices(services =>
-            {
-                // Remove the existing DbContext registration
-                var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-                if (descriptor != null)
-                {
-                    services.Remove(descriptor);
-                }
-
-                // Add in-memory database for testing
-                services.AddDbContext<AppDbContext>(options =>
-                {
-                    options.UseInMemoryDatabase($"TestDb_{Guid.NewGuid()}");
-                });
-            });
-        });
-
+        _factory = factory;
         _client = _factory.CreateClient();
-        
-        // Get the test database context
-        using var scope = _factory.Services.CreateScope();
-        _context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        _context.Database.EnsureCreated();
     }
 
     [Fact]
@@ -342,7 +318,6 @@ public class AuthIntegrationTests : IClassFixture<WebApplicationFactory<Program>
     public void Dispose()
     {
         _client.Dispose();
-        _context.Dispose();
         _factory.Dispose();
     }
 }

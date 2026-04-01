@@ -13,9 +13,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 // Configure Entity Framework
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString, b => b.MigrationsAssembly("Staxs.Wallet.Api")));
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    // Use InMemory database for testing
+    var testDbName = Environment.GetEnvironmentVariable("TEST_DB_NAME") ?? "TestDb";
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseInMemoryDatabase(testDbName));
+}
+else
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(connectionString, b => b.MigrationsAssembly("Staxs.Wallet.Api")));
+}
 
 // Configure JWT Authentication
 var jwtSection = builder.Configuration.GetSection("JWT");
@@ -89,7 +99,17 @@ app.MapHealthChecks("/health");
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await context.Database.MigrateAsync();
+    
+    if (app.Environment.IsEnvironment("Testing"))
+    {
+        // For InMemory database, ensure it's created
+        await context.Database.EnsureCreatedAsync();
+    }
+    else
+    {
+        // For relational databases, run migrations
+        await context.Database.MigrateAsync();
+    }
     
     var seedService = scope.ServiceProvider.GetRequiredService<ISeedService>();
     await seedService.SeedDataAsync();
