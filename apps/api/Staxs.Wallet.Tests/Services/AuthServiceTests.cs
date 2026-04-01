@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Staxs.Wallet.Application.DTOs.Auth;
 using Staxs.Wallet.Application.Services;
@@ -16,6 +17,7 @@ public class AuthServiceTests : IDisposable
     private readonly AppDbContext _context;
     private readonly Mock<IJwtService> _jwtServiceMock;
     private readonly Mock<IWalletService> _walletServiceMock;
+    private readonly Mock<ILogger<AuthService>> _loggerMock;
     private readonly AuthService _authService;
 
     public AuthServiceTests()
@@ -27,8 +29,9 @@ public class AuthServiceTests : IDisposable
         _context = new AppDbContext(options);
         _jwtServiceMock = new Mock<IJwtService>();
         _walletServiceMock = new Mock<IWalletService>();
+        _loggerMock = new Mock<ILogger<AuthService>>();
 
-        _authService = new AuthService(_context, _jwtServiceMock.Object, _walletServiceMock.Object);
+        _authService = new AuthService(_context, _jwtServiceMock.Object, _walletServiceMock.Object, _loggerMock.Object);
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Staxs.Wallet.Api.Controllers;
 using Staxs.Wallet.Application.DTOs.Auth;
@@ -18,6 +19,7 @@ public class AuthControllerTests
     private readonly Mock<IValidator<RegisterRequest>> _registerValidatorMock;
     private readonly Mock<IValidator<LoginRequest>> _loginValidatorMock;
     private readonly Mock<IValidator<GoogleLoginRequest>> _googleLoginValidatorMock;
+    private readonly Mock<ILogger<AuthController>> _loggerMock;
     private readonly AuthController _controller;
 
     public AuthControllerTests()
@@ -26,11 +28,13 @@ public class AuthControllerTests
         _registerValidatorMock = new Mock<IValidator<RegisterRequest>>();
         _loginValidatorMock = new Mock<IValidator<LoginRequest>>();
         _googleLoginValidatorMock = new Mock<IValidator<GoogleLoginRequest>>();
+        _loggerMock = new Mock<ILogger<AuthController>>();
         _controller = new AuthController(
             _authServiceMock.Object, 
             _registerValidatorMock.Object, 
             _loginValidatorMock.Object,
-            _googleLoginValidatorMock.Object);
+            _googleLoginValidatorMock.Object,
+            _loggerMock.Object);
         
         // Setup validators to return success by default
         _registerValidatorMock.Setup(v => v.ValidateAsync(It.IsAny<RegisterRequest>(), default))

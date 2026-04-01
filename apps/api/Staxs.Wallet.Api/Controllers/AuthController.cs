@@ -67,6 +67,12 @@ public class AuthController : ControllerBase
                 HasToken = !string.IsNullOrEmpty(request?.IdToken)
             });
 
+            if (request == null)
+            {
+                _logger.LogWarning("Google login validation failed: Request is null");
+                return BadRequest(new { message = "Request cannot be null" });
+            }
+
             var validationResult = await _googleLoginValidator.ValidateAsync(request);
             if (!validationResult.IsValid)
             {
