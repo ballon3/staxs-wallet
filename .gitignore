@@ -20,6 +20,11 @@
 **/.vite/
 coverage/
 
+# VitePress
+**/.vitepress/cache/
+**/.vitepress/.temp/
+**/.vitepress/dist/
+
 # Logs
 *.log
 

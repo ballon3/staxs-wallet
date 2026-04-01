@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useTheme } from '../../contexts/ThemeContext';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -30,6 +31,7 @@ interface UserActionsDropdownProps {
 }
 
 export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsDropdownProps) {
+  const { theme } = useTheme();
   const [actionDialog, setActionDialog] = useState<{ type: string; isOpen: boolean }>({ type: '', isOpen: false });
   const queryClient = useQueryClient();
 
@@ -103,13 +105,34 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
+          <Button 
+            variant="ghost" 
+            className={`h-8 w-8 p-0 ${
+              theme === 'dark' 
+                ? 'text-white hover:bg-neutral-800 hover:text-white' 
+                : 'text-gray-700 hover:bg-gray-100'
+            }`}
+          >
             <span className="sr-only">Open menu</span>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => onTopUpClick(user)}>
+        <DropdownMenuContent 
+          align="end"
+          className={
+            theme === 'dark' 
+              ? 'bg-neutral-900/95 border-neutral-800 backdrop-blur-sm' 
+              : 'bg-white/95 border-gray-200 backdrop-blur-sm'
+          }
+        >
+          <DropdownMenuItem 
+            onClick={() => onTopUpClick(user)}
+            className={
+              theme === 'dark'
+                ? 'text-white hover:bg-neutral-800 focus:bg-neutral-800'
+                : 'text-gray-900 hover:bg-gray-100 focus:bg-gray-100'
+            }
+          >
             <DollarSign className="mr-2 h-4 w-4" />
             Top-Up Account
           </DropdownMenuItem>
@@ -121,7 +144,11 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
               {!isBanned && (
                 <DropdownMenuItem 
                   onClick={() => setActionDialog({ type: 'ban', isOpen: true })}
-                  className="text-red-600"
+                  className={
+                    theme === 'dark'
+                      ? 'text-red-400 hover:bg-neutral-800 focus:bg-neutral-800'
+                      : 'text-red-600 hover:bg-gray-100 focus:bg-gray-100'
+                  }
                 >
                   <Ban className="mr-2 h-4 w-4" />
                   Ban User
@@ -131,7 +158,11 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
               {isBanned && (
                 <DropdownMenuItem 
                   onClick={() => setActionDialog({ type: 'unban', isOpen: true })}
-                  className="text-green-600"
+                  className={
+                    theme === 'dark'
+                      ? 'text-green-400 hover:bg-neutral-800 focus:bg-neutral-800'
+                      : 'text-green-600 hover:bg-gray-100 focus:bg-gray-100'
+                  }
                 >
                   <UserCheck className="mr-2 h-4 w-4" />
                   Unban User
@@ -141,7 +172,11 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
               {!isBanned && !isFrozen && (
                 <DropdownMenuItem 
                   onClick={() => setActionDialog({ type: 'freeze', isOpen: true })}
-                  className="text-orange-600"
+                  className={
+                    theme === 'dark'
+                      ? 'text-orange-400 hover:bg-neutral-800 focus:bg-neutral-800'
+                      : 'text-orange-600 hover:bg-gray-100 focus:bg-gray-100'
+                  }
                 >
                   <Snowflake className="mr-2 h-4 w-4" />
                   Freeze Account
@@ -151,7 +186,11 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
               {isFrozen && (
                 <DropdownMenuItem 
                   onClick={() => setActionDialog({ type: 'unfreeze', isOpen: true })}
-                  className="text-green-600"
+                  className={
+                    theme === 'dark'
+                      ? 'text-green-400 hover:bg-neutral-800 focus:bg-neutral-800'
+                      : 'text-green-600 hover:bg-gray-100 focus:bg-gray-100'
+                  }
                 >
                   <Unlock className="mr-2 h-4 w-4" />
                   Unfreeze Account
@@ -161,7 +200,14 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
           )}
           
           {userIsAdmin && (
-            <DropdownMenuItem disabled className="text-gray-400">
+            <DropdownMenuItem 
+              disabled 
+              className={
+                theme === 'dark'
+                  ? 'text-gray-500'
+                  : 'text-gray-400'
+              }
+            >
               Cannot modify admin accounts
             </DropdownMenuItem>
           )}
@@ -170,7 +216,11 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
 
       {/* Confirmation Dialog */}
       <AlertDialog open={actionDialog.isOpen} onOpenChange={(open: boolean) => setActionDialog({ type: '', isOpen: open })}>
-        <AlertDialogContent>
+        <AlertDialogContent className={
+          theme === 'dark' 
+            ? 'bg-neutral-900/95 border-neutral-800 backdrop-blur-sm text-white' 
+            : 'bg-white/95 border-gray-200 backdrop-blur-sm'
+        }>
           <AlertDialogHeader>
             <AlertDialogTitle>
               {actionDialog.type === 'ban' && 'Ban User'}
@@ -178,7 +228,7 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
               {actionDialog.type === 'freeze' && 'Freeze Account'}
               {actionDialog.type === 'unfreeze' && 'Unfreeze Account'}
             </AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogDescription className={theme === 'dark' ? 'text-gray-200' : ''}>
               {actionDialog.type === 'ban' && (
                 <>
                   Are you sure you want to ban <strong>{user.username}</strong>? 
@@ -206,7 +256,15 @@ export default function UserActionsDropdown({ user, onTopUpClick }: UserActionsD
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel 
+              className={
+                theme === 'dark'
+                  ? 'bg-neutral-800 text-white border-neutral-700 hover:bg-neutral-700'
+                  : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-50'
+              }
+            >
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleActionConfirm}
               className={

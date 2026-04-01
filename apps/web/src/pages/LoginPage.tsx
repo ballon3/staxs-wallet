@@ -14,8 +14,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string()
+    .min(1, 'Email is required')
+    .email('Please enter a valid email address')
+    .max(254, 'Email address is too long'),
+  password: z.string()
+    .min(1, 'Password is required')
+    .max(128, 'Password is too long'),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -51,7 +56,7 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 dotted-bg">
+    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <h2 className={`mt-6 text-3xl font-extrabold ${
@@ -131,12 +136,9 @@ const LoginPage: React.FC = () => {
                 <Input
                   id="email"
                   type="email"
+                  placeholder="Enter your email"
                   {...register('email')}
-                  className={`${errors.email ? 'border-red-500' : ''} ${
-                    theme === 'dark' 
-                      ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400' 
-                      : 'bg-white border-gray-300'
-                  }`}
+                  className={errors.email ? 'border-red-500' : ''}
                 />
                 {errors.email && (
                   <p className="text-red-600 text-sm">{errors.email.message}</p>
@@ -153,12 +155,9 @@ const LoginPage: React.FC = () => {
                 <Input
                   id="password"
                   type="password"
+                  placeholder="Enter your password"
                   {...register('password')}
-                  className={`${errors.password ? 'border-red-500' : ''} ${
-                    theme === 'dark' 
-                      ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400' 
-                      : 'bg-white border-gray-300'
-                  }`}
+                  className={errors.password ? 'border-red-500' : ''}
                 />
                 {errors.password && (
                   <p className="text-red-600 text-sm">{errors.password.message}</p>
@@ -167,7 +166,11 @@ const LoginPage: React.FC = () => {
 
                 <Button
                   type="submit"
-                  className="w-full"
+                  className={`w-full ${
+                    theme === 'dark'
+                      ? 'bg-neutral-800 text-white border-neutral-700 hover:bg-neutral-700'
+                      : 'bg-blue-600 text-white hover:bg-blue-700'
+                  }`}
                   disabled={loginMutation.isPending}
                 >
                   {loginMutation.isPending ? 'Signing in...' : 'Sign in'}

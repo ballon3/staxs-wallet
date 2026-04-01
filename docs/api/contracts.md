@@ -490,4 +490,3 @@ Admin can unfreeze a previously frozen account.
   "message": "User ryan has been unfrozen successfully"
 }
 ```
-
