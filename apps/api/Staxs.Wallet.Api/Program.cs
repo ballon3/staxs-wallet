@@ -100,7 +100,15 @@ builder.Services.AddAuthorization();
 
 // Configure Swagger
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() 
+    { 
+        Title = "Staxs Wallet API", 
+        Version = "v1",
+        Description = "API for Staxs Wallet application"
+    });
+});
 
 // Register FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<Staxs.Wallet.Application.DTOs.Auth.RegisterRequest>();
@@ -149,7 +157,13 @@ app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "Staxs Wallet API v1");
-    c.RoutePrefix = "swagger";
+    c.RoutePrefix = string.Empty; // Make Swagger UI available at root /swagger
+    c.DocumentTitle = "Staxs Wallet API Documentation";
+    c.DefaultModelsExpandDepth(-1); // Hide models section by default
+    c.DisplayRequestDuration();
+    c.EnableDeepLinking();
+    c.EnableFilter();
+    c.ShowExtensions();
 });
 
 app.UseHttpsRedirection();
