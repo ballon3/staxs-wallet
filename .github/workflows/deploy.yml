@@ -134,63 +134,28 @@ jobs:
       continue-on-error: true
 
   deploy-backend:
-    name: Deploy Backend to Railway
+    name: Deploy Backend to Railway (Disabled)
     runs-on: ubuntu-latest
     needs: [test-backend, test-frontend]
-    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
-    
+    if: false
+
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Install Railway CLI
-      run: npm install -g @railway/cli
-
-    - name: Verify Railway Token
+    - name: Disabled
       run: |
-        if [ -z "$RAILWAY_TOKEN" ]; then
-          echo "❌ RAILWAY_TOKEN is not set in GitHub secrets"
-          echo "🔧 Get token from: https://railway.app/account/tokens"
-          exit 1
-        fi
-        echo "✅ Railway token found (${#RAILWAY_TOKEN} characters)"
-      env:
-        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-
-    - name: Set up Railway Environment
-      run: |
-        echo "🔗 Setting up Railway deployment..."
-        railway whoami || echo "Token verification failed"
-      env:
-        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-
-    - name: Deploy to Railway
-      run: |
-        echo "🚀 Deploying to Railway using up command..."
-        railway up --service backend --detach || {
-          echo "⚡ Railway up failed, trying alternative deployment..."
-          railway deploy --service backend --detach || {
-            echo "❌ Both deployment methods failed"
-            echo "📋 Railway status:"
-            railway status || echo "Status check failed"
-            exit 1
-          }
-        }
-        echo "✅ Railway deployment completed"
-      env:
-        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-      continue-on-error: true
+        echo "Backend deploy via Railway CLI is disabled."
+        echo "Railway should deploy via its GitHub integration on push."
         
   notify-deployment:
     name: Notify Deployment Status
     runs-on: ubuntu-latest
-    needs: [deploy-frontend, deploy-backend]
+    needs: [deploy-frontend]
     if: always() && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
     
     steps:
     - name: Deployment Success
-      if: needs.deploy-frontend.result == 'success' && needs.deploy-backend.result == 'success'
+      if: needs.deploy-frontend.result == 'success'
       run: echo "✅ Deployment successful! Frontend and Backend are live."
       
     - name: Deployment Failed
-      if: needs.deploy-frontend.result == 'failure' || needs.deploy-backend.result == 'failure'
+      if: needs.deploy-frontend.result == 'failure'
       run: echo "❌ Deployment failed. Check logs for details."
