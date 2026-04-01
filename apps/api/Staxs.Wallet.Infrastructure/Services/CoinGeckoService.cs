@@ -53,6 +53,30 @@ public class CoinGeckoService : ICoinGeckoService
         }
     }
 
+    private string WithApiKey(string url)
+    {
+        if (string.IsNullOrEmpty(_apiKey))
+        {
+            return url;
+        }
+
+        // Demo plans attribute usage when the key is included as a query param.
+        // Keep header support, but also append the query param automatically for the demo base URL.
+        if (!_baseUrl.Contains("api.coingecko.com", StringComparison.OrdinalIgnoreCase) ||
+            _baseUrl.Contains("pro-api.coingecko.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return url;
+        }
+
+        if (url.Contains("x_cg_demo_api_key=", StringComparison.OrdinalIgnoreCase))
+        {
+            return url;
+        }
+
+        var separator = url.Contains('?') ? '&' : '?';
+        return $"{url}{separator}x_cg_demo_api_key={Uri.EscapeDataString(_apiKey)}";
+    }
+
     public async Task<Dictionary<string, decimal>> GetCurrentPricesAsync(string[]? currencies = null)
     {
         currencies ??= new[] { "usd", "eur" };
@@ -80,7 +104,7 @@ public class CoinGeckoService : ICoinGeckoService
         try
         {
             var url = $"{_baseUrl}/simple/price?ids=bitcoin&vs_currencies={currencyList}&include_24hr_change=true";
-            var response = await _httpClient.GetStringAsync(url);
+            var response = await _httpClient.GetStringAsync(WithApiKey(url));
             
             var jsonDoc = JsonDocument.Parse(response);
             var bitcoinData = jsonDoc.RootElement.GetProperty("bitcoin");
@@ -113,7 +137,7 @@ public class CoinGeckoService : ICoinGeckoService
         try
         {
             var url = $"{_baseUrl}/coins/{coinId}/market_chart?vs_currency={vsCurrency}&days={days}";
-            var response = await _httpClient.GetStringAsync(url);
+            var response = await _httpClient.GetStringAsync(WithApiKey(url));
             
             var jsonDoc = JsonDocument.Parse(response);
             var pricesArray = jsonDoc.RootElement.GetProperty("prices");
@@ -145,7 +169,7 @@ public class CoinGeckoService : ICoinGeckoService
         try
         {
             var url = $"{_baseUrl}/exchange_rates";
-            var response = await _httpClient.GetStringAsync(url);
+            var response = await _httpClient.GetStringAsync(WithApiKey(url));
             
             var jsonDoc = JsonDocument.Parse(response);
             var rates = jsonDoc.RootElement.GetProperty("rates");
