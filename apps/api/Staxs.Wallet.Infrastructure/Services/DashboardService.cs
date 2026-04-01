@@ -70,18 +70,45 @@ public class DashboardService : IDashboardService
         var transactions = await _context.Transactions
             .Where(t => t.FromUserId == userId || t.ToUserId == userId)
             .OrderByDescending(t => t.CreatedAt)
-            .Take(10)
+            // Fetch extra rows since conversions create 2 ledger entries.
+            .Take(50)
             .Include(t => t.FromUser)
             .Include(t => t.ToUser)
             .ToListAsync();
 
-        var recentTransactions = transactions.Select(t =>
+        // Recent feed: show 1 entry per conversion (grouped) to avoid duplicates.
+        var recentTransactions = new List<RecentTransactionDto>();
+
+        // Conversions: group by ReferenceGroupId, pick the debit leg as the single feed item.
+        foreach (var group in transactions
+                     .Where(t => t.Type == TransactionType.Conversion)
+                     .GroupBy(t => t.ReferenceGroupId ?? t.Id)
+                     .OrderByDescending(g => g.Max(t => t.CreatedAt)))
+        {
+            var debitLeg = group.FirstOrDefault(t => t.FromCurrency.HasValue && t.Currency == t.FromCurrency.Value)
+                          ?? group.OrderByDescending(t => t.CreatedAt).First();
+
+            recentTransactions.Add(new RecentTransactionDto
+            {
+                Id = group.Key,
+                Type = "conversion",
+                Status = debitLeg.Status.ToString().ToLower(),
+                Currency = debitLeg.Currency.ToString(),
+                Amount = debitLeg.Amount,
+                Direction = "debit",
+                Description = debitLeg.Description ?? GetDefaultDescription(TransactionType.Conversion),
+                CounterpartyUsername = string.Empty,
+                CreatedAt = debitLeg.CreatedAt
+            });
+        }
+
+        // Non-conversions: include as-is.
+        foreach (var t in transactions.Where(t => t.Type != TransactionType.Conversion))
         {
             var isDebit = t.FromUserId == userId;
-            var counterpartyUserId = isDebit ? t.ToUserId : t.FromUserId;
             var counterpartyUser = isDebit ? t.ToUser : t.FromUser;
 
-            return new RecentTransactionDto
+            recentTransactions.Add(new RecentTransactionDto
             {
                 Id = t.Id,
                 Type = t.Type.ToString().ToLower(),
@@ -92,8 +119,13 @@ public class DashboardService : IDashboardService
                 Description = t.Description ?? GetDefaultDescription(t.Type),
                 CounterpartyUsername = counterpartyUser?.Username,
                 CreatedAt = t.CreatedAt
-            };
-        }).ToList();
+            });
+        }
+
+        recentTransactions = recentTransactions
+            .OrderByDescending(t => t.CreatedAt)
+            .Take(10)
+            .ToList();
 
         return new DashboardResponse
         {
