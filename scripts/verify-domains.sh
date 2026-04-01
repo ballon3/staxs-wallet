@@ -16,6 +16,27 @@ NC='\033[0m' # No Color
 FRONTEND_DOMAIN="${FRONTEND_DOMAIN:-wallet.staxs.dev}"
 API_DOMAIN="${API_DOMAIN:-api.staxs.dev}"
 
+# Function to show DNS setup instructions
+show_dns_setup() {
+    echo -e "${YELLOW}🔧 DNS Setup Required in Squarespace:${NC}"
+    echo ""
+    echo "1. Login to Squarespace → Settings → Domains → staxs.dev → DNS Settings"
+    echo "2. Add these CNAME records:"
+    echo ""
+    echo -e "${BLUE}   Type: CNAME${NC}"
+    echo -e "${BLUE}   Host: wallet${NC}"
+    echo -e "${BLUE}   Data: cname.vercel-dns.com${NC}"
+    echo ""
+    echo -e "${BLUE}   Type: CNAME${NC}"
+    echo -e "${BLUE}   Host: api${NC}"
+    echo -e "${BLUE}   Data: your-railway-service.railway.app${NC}"
+    echo ""
+    echo "3. Save changes and wait 15-60 minutes for DNS propagation"
+    echo ""
+    echo "For detailed instructions, see: docs/squarespace-dns-setup.md"
+    echo ""
+}
+
 print_header() {
     echo -e "${BLUE}================================${NC}"
     echo -e "${BLUE}🌐 Staxs Wallet Domain Verification${NC}"
