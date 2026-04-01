@@ -43,14 +43,32 @@ if (builder.Environment.IsEnvironment("Testing"))
 }
 else
 {
-    // Build connection string from environment variables
-    var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost";
-    var port = Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5432";
-    var database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "staxs_wallet_dev";
-    var username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "staxs_user";
-    var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "testpass";
+    // First try to use Railway's DATABASE_URL if available
+    var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL");
     
-    var connectionString = $"Host={host};Port={port};Database={database};Username={username};Password={password}";
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        // Fallback to building connection string from individual environment variables
+        var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost";
+        var port = Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5432";
+        var database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "staxs_wallet_dev";
+        var username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "staxs_user";
+        var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "testpass";
+        
+        connectionString = $"Host={host};Port={port};Database={database};Username={username};Password={password}";
+    }
+    else
+    {
+        // Convert PostgreSQL URL format to Npgsql connection string format if needed
+        // Railway provides: postgresql://user:password@host:port/database
+        // Npgsql expects: Host=host;Port=port;Database=database;Username=user;Password=password
+        if (connectionString.StartsWith("postgresql://"))
+        {
+            var uri = new Uri(connectionString);
+            var npgsqlFormat = $"Host={uri.Host};Port={uri.Port};Database={uri.LocalPath.TrimStart('/')};Username={uri.UserInfo.Split(':')[0]};Password={uri.UserInfo.Split(':')[1]}";
+            connectionString = npgsqlFormat;
+        }
+    }
     
     builder.Services.AddDbContext<AppDbContext>(options =>
         options.UseNpgsql(connectionString, b => b.MigrationsAssembly("Staxs.Wallet.Api")));
