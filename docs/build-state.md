@@ -12,11 +12,11 @@
 - ✅ comprehensive testing infrastructure
 - ✅ documentation complete
 
-**Phase 2 (Assessment Features)**: 🚧 IN PROGRESS
+**Phase 2 (Assessment Features)**: 🚧 IN PROGRESS  
 - ✅ **P2P Transfers**: Complete user search, money transfers, payment history
 - ✅ **Input Validation & Error Handling**: FluentValidation + global middleware
 - ✅ **Frontend P2P Integration**: Complete React UI for transfers with user search, send form, and payment history
-- [ ] Currency conversion between user's own accounts  
+- ✅ **Currency Conversion**: Complete backend conversion API with atomic transactions and payment history integration
 - [ ] Admin features (ban/freeze/unfreeze, top-up)
 - [ ] Bitcoin price chart integration
 
@@ -68,10 +68,14 @@
 **Dashboard:**
 - GET /api/dashboard (protected)
 
-**P2P Transfers (NEW):**
+**P2P Transfers:**
 - GET /api/users/search?q= (protected) - Find users for transfers
 - POST /api/payments/send (protected) - Send money between users  
 - GET /api/payments/history (protected) - View transaction history
+
+**Currency Conversion (NEW):**
+- POST /api/conversions (protected) - Convert between user's own currencies
+- GET /api/conversions/rate (protected) - Get current exchange rate between currencies
 
 **System:**
 - GET /health
@@ -108,7 +112,7 @@
 - ✅ **Placeholder Pages**: Professional coming-soon pages for convert, bounties, and admin features
 
 ## Next tasks (Assessment Completion)
-- [ ] **Currency Conversion**: Add conversion between user's own wallet accounts  
+- [ ] **Frontend Currency Conversion**: Build React UI to connect to conversion endpoints
 - [ ] **Admin Features**: Ban/freeze/unfreeze users, top-up functionality
 - [ ] **Bitcoin Price Chart**: Integrate live/mock Bitcoin price data for dashboard
 - [ ] **Full End-to-End Testing**: Complete user flows from frontend to backend
@@ -118,8 +122,9 @@
 - ✅ **P2P Transfers Backend**: Complete user search, money transfers, payment history APIs
 - ✅ **Input Validation & Error Handling**: FluentValidation + global exception middleware
 - ✅ **Atomic Transaction Handling**: Database integrity for all money transfers
-- ✅ **Advanced Test Suite**: 57 total tests (40 unit + 17 integration) with comprehensive validation coverage
 - ✅ **Frontend P2P Integration**: Complete React UI with user search, send money form, payment history, and dashboard integration
+- ✅ **Currency Conversion Backend**: Complete conversion API with exchange rate calculation, atomic transactions, and payment history integration
+- ✅ **Comprehensive Test Suite**: 76 total tests (58 unit + 18 integration) including 12 new conversion tests
 
 ## Backend architecture
 - Clean Architecture with 4 layers

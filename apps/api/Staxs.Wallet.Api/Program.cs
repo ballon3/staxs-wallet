@@ -68,6 +68,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ISeedService, SeedService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IConversionService, ConversionService>();
 
 // Add CORS
 builder.Services.AddCors(options =>

@@ -138,7 +138,8 @@ public class PaymentService : IPaymentService
         var transactions = await _context.Transactions
             .Include(t => t.FromUser)
             .Include(t => t.ToUser)
-            .Where(t => (t.FromUserId == userId || t.ToUserId == userId) && t.Type == TransactionType.Transfer)
+            .Where(t => (t.FromUserId == userId || t.ToUserId == userId) && 
+                       (t.Type == TransactionType.Transfer || t.Type == TransactionType.Conversion))
             .OrderByDescending(t => t.CreatedAt)
             .Take(50) // Limit to last 50 transactions
             .ToListAsync();
@@ -147,31 +148,54 @@ public class PaymentService : IPaymentService
 
         foreach (var transaction in transactions)
         {
-            // Determine if this user is sender or receiver
-            var isSender = transaction.FromUserId == userId;
-            var counterpartyUsername = "Unknown";
-            
-            if (isSender && transaction.ToUser != null)
+            if (transaction.Type == TransactionType.Transfer)
             {
-                counterpartyUsername = transaction.ToUser.Username;
-            }
-            else if (!isSender && transaction.FromUser != null)
-            {
-                counterpartyUsername = transaction.FromUser.Username;
-            }
+                // Handle transfer transactions
+                var isSender = transaction.FromUserId == userId;
+                var counterpartyUsername = "Unknown";
+                
+                if (isSender && transaction.ToUser != null)
+                {
+                    counterpartyUsername = transaction.ToUser.Username;
+                }
+                else if (!isSender && transaction.FromUser != null)
+                {
+                    counterpartyUsername = transaction.FromUser.Username;
+                }
 
-            historyItems.Add(new PaymentHistoryItem
+                historyItems.Add(new PaymentHistoryItem
+                {
+                    Id = transaction.Id,
+                    Type = "transfer",
+                    Status = transaction.Status.ToString().ToLower(),
+                    Currency = transaction.Currency.ToString(),
+                    Amount = transaction.Amount,
+                    Direction = isSender ? "debit" : "credit",
+                    Description = transaction.Description,
+                    CounterpartyUsername = counterpartyUsername,
+                    CreatedAt = transaction.CreatedAt
+                });
+            }
+            else if (transaction.Type == TransactionType.Conversion)
             {
-                Id = transaction.Id,
-                Type = "transfer",
-                Status = transaction.Status.ToString().ToLower(),
-                Currency = transaction.Currency.ToString(),
-                Amount = transaction.Amount,
-                Direction = isSender ? "debit" : "credit",
-                Description = transaction.Description,
-                CounterpartyUsername = counterpartyUsername,
-                CreatedAt = transaction.CreatedAt
-            });
+                // Handle conversion transactions
+                // For conversions, we'll show them as separate debit/credit entries
+                // Determine if this is a debit (from account) or credit (to account) based on currency
+                var isDebit = transaction.Currency == transaction.FromCurrency;
+                
+                historyItems.Add(new PaymentHistoryItem
+                {
+                    Id = transaction.Id,
+                    Type = "conversion",
+                    Status = transaction.Status.ToString().ToLower(),
+                    Currency = transaction.Currency.ToString(),
+                    Amount = transaction.Amount,
+                    Direction = isDebit ? "debit" : "credit",
+                    Description = transaction.Description,
+                    CounterpartyUsername = "Currency Conversion",
+                    CreatedAt = transaction.CreatedAt
+                });
+            }
         }
 
         return historyItems;
