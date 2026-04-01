@@ -318,7 +318,7 @@ public class AuthIntegrationTests : IClassFixture<TestWebApplicationFactory<Prog
     public void Dispose()
     {
         _client.Dispose();
-        _factory.Dispose();
+        // Don't dispose _factory - xUnit handles IClassFixture disposal
     }
 }
 

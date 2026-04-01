@@ -95,7 +95,7 @@ public class ConversionIntegrationTests : IClassFixture<WebApplicationFactory<Pr
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
         var responseContent = await response.Content.ReadAsStringAsync();
-        Assert.Contains("Insufficient", responseContent);
+        Assert.Contains("don't have enough", responseContent);
     }
 
     [Fact]
