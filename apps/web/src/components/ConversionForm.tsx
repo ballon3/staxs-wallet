@@ -13,12 +13,8 @@ import { ArrowUpDown, ArrowRight } from 'lucide-react';
 
 // Form validation schema
 const conversionSchema = z.object({
-  fromCurrency: z.enum(['BTC', 'USD', 'EUR']).refine((val) => val, {
-    message: 'Please select a currency to convert from',
-  }),
-  toCurrency: z.enum(['BTC', 'USD', 'EUR']).refine((val) => val, {
-    message: 'Please select a currency to convert to',
-  }),
+  fromCurrency: z.string().min(1, 'Please select a currency to convert from'),
+  toCurrency: z.string().min(1, 'Please select a currency to convert to'),
   amount: z
     .number()
     .min(0.00000001, 'Amount must be greater than 0'),
@@ -71,7 +67,8 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
             setEstimatedAmount(watchedAmount * rate);
           }
         })
-        .catch(() => {
+        .catch(error => {
+          console.error('Error fetching exchange rate:', error);
           setCurrentRate(null);
           setEstimatedAmount(null);
         });
@@ -144,7 +141,10 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
     <Card className="p-6 max-w-md mx-auto">
       <h2 className="text-xl font-semibold mb-6">Convert Currency</h2>
       
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit((data) => {
+        console.log('Form submitted with handleSubmit wrapper');
+        onSubmit(data);
+      })} className="space-y-6">
         {/* From Currency */}
         <div className="space-y-2">
           <Label htmlFor="fromCurrency">From</Label>

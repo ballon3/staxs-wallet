@@ -17,8 +17,9 @@
 - ✅ **Input Validation & Error Handling**: FluentValidation + global middleware
 - ✅ **Frontend P2P Integration**: Complete React UI for transfers with user search, send form, and payment history
 - ✅ **Currency Conversion**: Complete end-to-end conversion with React UI, exchange rates, and backend API
+- ✅ **CoinGecko Backend Integration**: Live exchange rates, price history API, and database caching
+- [ ] Bitcoin price chart frontend integration  
 - [ ] Admin features (ban/freeze/unfreeze, top-up)
-- [ ] Bitcoin price chart integration
 
 ## Locked stack
 - Frontend: React + Vite + TypeScript + Tailwind + shadcn/ui + TanStack Query + React Router
@@ -73,9 +74,14 @@
 - POST /api/payments/send (protected) - Send money between users  
 - GET /api/payments/history (protected) - View transaction history
 
-**Currency Conversion (NEW):**
+**Currency Conversion:**
 - POST /api/conversions (protected) - Convert between user's own currencies
 - GET /api/conversions/rate (protected) - Get current exchange rate between currencies
+
+**Price & Market Data (NEW):**
+- GET /api/prices/history (protected) - Get Bitcoin price history for charts
+- GET /api/prices/current (protected) - Get current Bitcoin prices in USD/EUR
+- POST /api/prices/cache-history (protected) - Cache price history data
 
 **System:**
 - GET /health
@@ -113,9 +119,10 @@
 - ✅ **Placeholder Pages**: Professional coming-soon pages for bounties and admin features
 
 ## Next tasks (Assessment Completion)
+- [ ] **Bitcoin Price Chart Frontend**: Build React chart component using price history API
 - [ ] **Admin Features**: Ban/freeze/unfreeze users, top-up functionality
-- [ ] **Bitcoin Price Chart**: Integrate live/mock Bitcoin price data for dashboard
 - [ ] **Full End-to-End Testing**: Complete user flows from frontend to backend
+- [ ] **CoinGecko API Key Setup**: Configure live exchange rates (when API key is provided)
 - [ ] **Deploy to Staging**: Vercel frontend + Railway backend deployment
 
 ## Recently Completed ✅
@@ -125,6 +132,7 @@
 - ✅ **Frontend P2P Integration**: Complete React UI with user search, send money form, payment history, and dashboard integration
 - ✅ **Currency Conversion Backend**: Complete conversion API with exchange rate calculation, atomic transactions, and payment history integration
 - ✅ **Frontend Currency Conversion**: Complete React UI with conversion form, exchange rate display, and balance integration
+- ✅ **CoinGecko Integration**: Live exchange rates, Bitcoin price history, and intelligent rate fallback system
 - ✅ **Comprehensive Test Suite**: 76 total tests (58 unit + 18 integration) including 12 new conversion tests
 
 ## Backend architecture

@@ -60,6 +60,9 @@ builder.Services.AddSwaggerGen();
 // Register FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<Staxs.Wallet.Application.DTOs.Auth.RegisterRequest>();
 
+// Register HttpClient for CoinGecko
+builder.Services.AddHttpClient<CoinGeckoService>();
+
 // Register application services
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -69,6 +72,8 @@ builder.Services.AddScoped<ISeedService, SeedService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IConversionService, ConversionService>();
+builder.Services.AddScoped<ICoinGeckoService, CoinGeckoService>();
+builder.Services.AddScoped<IPriceService, PriceService>();
 
 // Add CORS
 builder.Services.AddCors(options =>

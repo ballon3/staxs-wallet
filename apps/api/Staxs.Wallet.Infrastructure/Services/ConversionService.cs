@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Staxs.Wallet.Application.DTOs.Conversion;
 using Staxs.Wallet.Application.Services;
 using Staxs.Wallet.Domain.Entities;
@@ -10,10 +11,17 @@ namespace Staxs.Wallet.Infrastructure.Services;
 public class ConversionService : IConversionService
 {
     private readonly AppDbContext _context;
+    private readonly ICoinGeckoService _coinGeckoService;
+    private readonly ILogger<ConversionService> _logger;
 
-    public ConversionService(AppDbContext context)
+    public ConversionService(
+        AppDbContext context, 
+        ICoinGeckoService coinGeckoService,
+        ILogger<ConversionService> logger)
     {
         _context = context;
+        _coinGeckoService = coinGeckoService;
+        _logger = logger;
     }
 
     public async Task<ConversionResponse> ConvertCurrencyAsync(Guid userId, ConversionRequest request)
@@ -201,6 +209,38 @@ public class ConversionService : IConversionService
             throw new ArgumentException($"Invalid to currency: {toCurrency}");
         }
 
+        // First try to get live rates from CoinGecko (for BTC rates)
+        if (fromCur == Currency.BTC || toCur == Currency.BTC)
+        {
+            try
+            {
+                var liveRates = await _coinGeckoService.GetExchangeRatesAsync();
+                var rateKey = $"{fromCurrency}_{toCurrency}".ToUpper();
+                
+                if (liveRates.TryGetValue(rateKey, out var liveRate))
+                {
+                    _logger.LogInformation("Using live CoinGecko rate for {From} to {To}: {Rate}", 
+                        fromCurrency, toCurrency, liveRate);
+                    return liveRate;
+                }
+
+                // Try reverse rate
+                var reverseKey = $"{toCurrency}_{fromCurrency}".ToUpper();
+                if (liveRates.TryGetValue(reverseKey, out var reverseLiveRate))
+                {
+                    var rate = 1m / reverseLiveRate;
+                    _logger.LogInformation("Using inverse live CoinGecko rate for {From} to {To}: {Rate}", 
+                        fromCurrency, toCurrency, rate);
+                    return rate;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to get live rates from CoinGecko, falling back to database");
+            }
+        }
+
+        // Fallback to database rates
         // Look for direct exchange rate
         var exchangeRate = await _context.ExchangeRates
             .Where(er => er.FromCurrency == fromCur && er.ToCurrency == toCur && er.IsActive)
@@ -209,6 +249,8 @@ public class ConversionService : IConversionService
 
         if (exchangeRate != null)
         {
+            _logger.LogInformation("Using database rate for {From} to {To}: {Rate}", 
+                fromCurrency, toCurrency, exchangeRate.Rate);
             return exchangeRate.Rate;
         }
 
@@ -220,7 +262,10 @@ public class ConversionService : IConversionService
 
         if (reverseRate != null)
         {
-            return 1 / reverseRate.Rate;
+            var rate = 1 / reverseRate.Rate;
+            _logger.LogInformation("Using inverse database rate for {From} to {To}: {Rate}", 
+                fromCurrency, toCurrency, rate);
+            return rate;
         }
 
         // If no direct or reverse rate, try to find a path through USD
@@ -230,7 +275,10 @@ public class ConversionService : IConversionService
             {
                 var fromToUsd = await GetExchangeRateAsync(fromCurrency, "USD");
                 var usdToTo = await GetExchangeRateAsync("USD", toCurrency);
-                return fromToUsd * usdToTo;
+                var rate = fromToUsd * usdToTo;
+                _logger.LogInformation("Using USD path rate for {From} to {To}: {Rate}", 
+                    fromCurrency, toCurrency, rate);
+                return rate;
             }
             catch (InvalidOperationException)
             {

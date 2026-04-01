@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<WorkspaceMember> WorkspaceMembers { get; set; }
     public DbSet<Bounty> Bounties { get; set; }
     public DbSet<ExchangeRate> ExchangeRates { get; set; }
+    public DbSet<PriceHistory> PriceHistories { get; set; }
     public DbSet<AdminAction> AdminActions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -155,6 +156,21 @@ public class AppDbContext : DbContext
             entity.Property(er => er.ToCurrency).HasConversion<string>();
             entity.Property(er => er.Rate).HasPrecision(18, 8);
             entity.Property(er => er.CreatedAt).HasDefaultValueSql("NOW()");
+        });
+
+        // PriceHistory configuration
+        modelBuilder.Entity<PriceHistory>(entity =>
+        {
+            entity.HasKey(ph => ph.Id);
+            entity.Property(ph => ph.CoinId).HasMaxLength(50).IsRequired();
+            entity.Property(ph => ph.Currency).HasConversion<string>().IsRequired();
+            entity.Property(ph => ph.Price).HasPrecision(18, 8).IsRequired();
+            entity.Property(ph => ph.Timestamp).IsRequired();
+            entity.Property(ph => ph.CreatedAt).HasDefaultValueSql("NOW()");
+
+            // Index for efficient queries
+            entity.HasIndex(ph => new { ph.CoinId, ph.Currency, ph.Timestamp })
+                  .HasDatabaseName("IX_PriceHistories_CoinId_Currency_Timestamp");
         });
 
         // AdminAction configuration

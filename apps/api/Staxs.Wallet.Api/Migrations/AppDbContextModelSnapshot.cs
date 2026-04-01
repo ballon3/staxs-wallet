@@ -147,6 +147,41 @@ namespace Staxs.Wallet.Api.Migrations
                     b.ToTable("ExchangeRates");
                 });
 
+            modelBuilder.Entity("Staxs.Wallet.Domain.Entities.PriceHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CoinId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoinId", "Currency", "Timestamp")
+                        .HasDatabaseName("IX_PriceHistories_CoinId_Currency_Timestamp");
+
+                    b.ToTable("PriceHistories");
+                });
+
             modelBuilder.Entity("Staxs.Wallet.Domain.Entities.Transaction", b =>
                 {
                     b.Property<Guid>("Id")

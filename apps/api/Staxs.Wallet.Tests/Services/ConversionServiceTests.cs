@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Moq;
 using Staxs.Wallet.Application.DTOs.Conversion;
+using Staxs.Wallet.Application.Services;
 using Staxs.Wallet.Domain.Entities;
 using Staxs.Wallet.Domain.Enums;
 using Staxs.Wallet.Infrastructure.Data;
@@ -12,6 +15,8 @@ public class ConversionServiceTests : IDisposable
 {
     private readonly AppDbContext _context;
     private readonly ConversionService _conversionService;
+    private readonly Mock<ICoinGeckoService> _coinGeckoServiceMock;
+    private readonly Mock<ILogger<ConversionService>> _loggerMock;
     private readonly User _testUser;
     private readonly WalletAccount _usdAccount;
     private readonly WalletAccount _btcAccount;
@@ -24,7 +29,9 @@ public class ConversionServiceTests : IDisposable
             .Options;
 
         _context = new AppDbContext(options);
-        _conversionService = new ConversionService(_context);
+        _coinGeckoServiceMock = new Mock<ICoinGeckoService>();
+        _loggerMock = new Mock<ILogger<ConversionService>>();
+        _conversionService = new ConversionService(_context, _coinGeckoServiceMock.Object, _loggerMock.Object);
 
         // Create test user
         _testUser = new User
@@ -89,6 +96,10 @@ public class ConversionServiceTests : IDisposable
         _context.WalletAccounts.AddRange(_usdAccount, _btcAccount, _eurAccount);
         _context.ExchangeRates.AddRange(exchangeRates);
         _context.SaveChanges();
+
+        // Setup CoinGecko mock to return empty results so it falls back to database
+        _coinGeckoServiceMock.Setup(x => x.GetExchangeRatesAsync())
+            .ReturnsAsync(new Dictionary<string, decimal>());
     }
 
     [Fact]
