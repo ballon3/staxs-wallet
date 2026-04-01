@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Staxs.Wallet.Application.DTOs.Auth;
 using Staxs.Wallet.Application.Services;
 using Staxs.Wallet.Domain.Entities;
@@ -13,12 +14,14 @@ public class AuthService : IAuthService
     private readonly AppDbContext _context;
     private readonly IJwtService _jwtService;
     private readonly IWalletService _walletService;
+    private readonly ILogger<AuthService> _logger;
 
-    public AuthService(AppDbContext context, IJwtService jwtService, IWalletService walletService)
+    public AuthService(AppDbContext context, IJwtService jwtService, IWalletService walletService, ILogger<AuthService> logger)
     {
         _context = context;
         _jwtService = jwtService;
         _walletService = walletService;
+        _logger = logger;
     }
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
@@ -96,12 +99,15 @@ public class AuthService : IAuthService
     {
         try
         {
-            // TODO: Implement proper Google ID token verification
-            // For now, we'll extract email from the token payload without verification
-            // In production, you should verify the token with Google
+            _logger.LogInformation("Starting Google login process");
             
             if (string.IsNullOrEmpty(request.IdToken))
+            {
+                _logger.LogWarning("Google login failed: No ID token provided");
                 throw new UnauthorizedAccessException("Invalid Google token");
+            }
+
+            _logger.LogInformation("Parsing Google ID token (length: {TokenLength})", request.IdToken.Length);
 
             // Basic token parsing (NOT SECURE - for development only)
             // In production, use Google.Apis.Auth.GoogleJsonWebSignature.ValidateAsync()
@@ -112,6 +118,8 @@ public class AuthService : IAuthService
             {
                 // This is a simplified version - you should implement proper JWT verification
                 var parts = request.IdToken.Split('.');
+                _logger.LogInformation("Token has {PartCount} parts", parts.Length);
+                
                 if (parts.Length >= 2)
                 {
                     // Decode payload (basic version - not production ready)
@@ -120,25 +128,37 @@ public class AuthService : IAuthService
                     while (payload.Length % 4 != 0)
                         payload += "=";
                     
+                    _logger.LogInformation("Decoding payload (length: {PayloadLength})", payload.Length);
+                    
                     var decoded = Convert.FromBase64String(payload);
                     var json = System.Text.Encoding.UTF8.GetString(decoded);
+                    _logger.LogInformation("Decoded JSON: {Json}", json);
+                    
                     var tokenData = JsonSerializer.Deserialize<Dictionary<string, object>>(json);
                     
                     if (tokenData?.ContainsKey("email") == true)
                         email = tokenData["email"]?.ToString();
                     if (tokenData?.ContainsKey("name") == true)
                         name = tokenData["name"]?.ToString();
+                        
+                    _logger.LogInformation("Extracted email: {Email}, name: {Name}", email, name);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogWarning(ex, "Failed to parse Google token, using fallback");
                 // Fallback for development - use a test email
                 email = "google.user@example.com";
                 name = "Google User";
             }
 
             if (string.IsNullOrEmpty(email))
+            {
+                _logger.LogError("Google login failed: No email found in token");
                 throw new UnauthorizedAccessException("Invalid Google token - no email found");
+            }
+
+            _logger.LogInformation("Processing Google login for email: {Email}", email);
 
             // Check if user already exists
             var user = await _context.Users
@@ -146,6 +166,7 @@ public class AuthService : IAuthService
 
             if (user == null)
             {
+                _logger.LogInformation("Creating new user from Google account: {Email}", email);
                 // Create new user from Google account
                 user = new User
                 {
@@ -161,19 +182,28 @@ public class AuthService : IAuthService
 
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
+                _logger.LogInformation("User created with ID: {UserId}", user.Id);
 
                 // Create wallet accounts for the new user
                 await _walletService.CreateWalletAccountsForUserAsync(user.Id);
+                _logger.LogInformation("Wallet accounts created for user: {UserId}", user.Id);
             }
             else
             {
+                _logger.LogInformation("Existing user found: {UserId}", user.Id);
                 // Check if existing user is banned
                 if (user.Status == UserStatus.Banned)
+                {
+                    _logger.LogWarning("Banned user attempted to login: {Email}", email);
                     throw new UnauthorizedAccessException("Account is banned");
+                }
             }
 
             // Generate JWT token
+            _logger.LogInformation("Generating JWT token for user: {UserId}", user.Id);
             var token = _jwtService.GenerateToken(user);
+            
+            _logger.LogInformation("Google login successful for user: {Email}", email);
 
             return new AuthResponse
             {
@@ -189,6 +219,7 @@ public class AuthService : IAuthService
         }
         catch (Exception ex) when (ex is not UnauthorizedAccessException)
         {
+            _logger.LogError(ex, "Google authentication failed with exception: {Message}", ex.Message);
             throw new InvalidOperationException("Google authentication failed: " + ex.Message);
         }
     }

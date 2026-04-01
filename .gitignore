@@ -31,3 +31,4 @@ coverage/
 
 # Stax configuration and cache
 .stax/
+.vercel

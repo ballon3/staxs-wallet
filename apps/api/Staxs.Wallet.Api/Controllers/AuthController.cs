@@ -15,17 +15,20 @@ public class AuthController : ControllerBase
     private readonly IValidator<RegisterRequest> _registerValidator;
     private readonly IValidator<LoginRequest> _loginValidator;
     private readonly IValidator<GoogleLoginRequest> _googleLoginValidator;
+    private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         IAuthService authService,
         IValidator<RegisterRequest> registerValidator,
         IValidator<LoginRequest> loginValidator,
-        IValidator<GoogleLoginRequest> googleLoginValidator)
+        IValidator<GoogleLoginRequest> googleLoginValidator,
+        ILogger<AuthController> logger)
     {
         _authService = authService;
         _registerValidator = registerValidator;
         _loginValidator = loginValidator;
         _googleLoginValidator = googleLoginValidator;
+        _logger = logger;
     }
 
     [HttpPost("register")]
@@ -57,14 +60,29 @@ public class AuthController : ControllerBase
     [HttpPost("google")]
     public async Task<ActionResult<AuthResponse>> GoogleLogin([FromBody] GoogleLoginRequest request)
     {
-        var validationResult = await _googleLoginValidator.ValidateAsync(request);
-        if (!validationResult.IsValid)
+        try
         {
-            throw new ValidationException(validationResult.Errors);
-        }
+            _logger.LogInformation("Google login attempt started for request: {@Request}", new { 
+                TokenLength = request?.IdToken?.Length ?? 0,
+                HasToken = !string.IsNullOrEmpty(request?.IdToken)
+            });
 
-        var response = await _authService.GoogleLoginAsync(request);
-        return Ok(response);
+            var validationResult = await _googleLoginValidator.ValidateAsync(request);
+            if (!validationResult.IsValid)
+            {
+                _logger.LogWarning("Google login validation failed: {@Errors}", validationResult.Errors.Select(e => e.ErrorMessage));
+                throw new ValidationException(validationResult.Errors);
+            }
+
+            var response = await _authService.GoogleLoginAsync(request);
+            _logger.LogInformation("Google login successful for user: {Email}", response?.User?.Email ?? "Unknown");
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Google login failed: {Message}", ex.Message);
+            return StatusCode(500, new { message = "Google authentication failed", error = ex.Message });
+        }
     }
 
     [HttpGet("me")]
