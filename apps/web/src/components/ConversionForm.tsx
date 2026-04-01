@@ -9,7 +9,7 @@ import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, ArrowRight } from 'lucide-react';
 
 // Form validation schema
 const conversionSchema = z.object({
@@ -203,29 +203,62 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
 
         {/* Amount Input */}
         <div className="space-y-2">
-          <Label htmlFor="amount">Amount</Label>
-          <Input
-            id="amount"
-            type="number"
-            step="any"
-            placeholder="0.00"
-            disabled={isSubmitting}
-            {...register('amount', { valueAsNumber: true })}
-          />
+          <Label htmlFor="amount">
+            Amount{watchedFromCurrency ? ` (${watchedFromCurrency})` : ''}
+          </Label>
+          <div className="relative">
+            <Input
+              id="amount"
+              type="number"
+              step="any"
+              placeholder={`0.00${watchedFromCurrency ? ` ${watchedFromCurrency}` : ''}`}
+              disabled={isSubmitting}
+              {...register('amount', { valueAsNumber: true })}
+              className="pr-16"
+            />
+            {watchedFromCurrency && (
+              <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
+                {watchedFromCurrency}
+              </div>
+            )}
+          </div>
           {errors.amount && (
             <div className="text-red-500 text-sm">{errors.amount.message}</div>
+          )}
+          {watchedAmount && watchedFromCurrency && (
+            <div className="text-sm text-gray-600">
+              Converting: {formatCurrency(watchedAmount, watchedFromCurrency)}
+              {watchedAmount > (getBalanceForCurrency(watchedFromCurrency) || 0) && (
+                <span className="text-red-600 ml-2">
+                  (Exceeds available balance)
+                </span>
+              )}
+            </div>
           )}
         </div>
 
         {/* Exchange Rate & Preview */}
         {currentRate && watchedFromCurrency && watchedToCurrency && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="text-sm text-blue-800 mb-2">
+            <div className="text-sm text-blue-800 mb-3">
               <strong>Exchange Rate:</strong> 1 {watchedFromCurrency} = {currentRate.toLocaleString()} {watchedToCurrency}
             </div>
             {estimatedAmount !== null && watchedAmount && watchedAmount > 0 && (
-              <div className="text-sm text-blue-800">
-                <strong>You will receive:</strong> {formatCurrency(estimatedAmount, watchedToCurrency)}
+              <div className="border-t border-blue-200 pt-3">
+                <div className="text-center">
+                  <div className="flex items-center justify-center space-x-3 text-sm text-blue-800 mb-2">
+                    <span className="font-medium bg-white px-2 py-1 rounded">
+                      {formatCurrency(watchedAmount, watchedFromCurrency)}
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-blue-600" />
+                    <span className="font-semibold bg-blue-100 px-2 py-1 rounded text-blue-900">
+                      {formatCurrency(estimatedAmount, watchedToCurrency)}
+                    </span>
+                  </div>
+                  <div className="text-xs text-blue-600">
+                    Conversion Preview
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -256,7 +289,12 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
             disabled={isSubmitting || !watchedFromCurrency || !watchedToCurrency || !currentRate}
             className="flex-1"
           >
-            {isSubmitting ? 'Converting...' : 'Convert'}
+            {isSubmitting 
+              ? 'Converting...' 
+              : watchedFromCurrency && watchedToCurrency 
+                ? `Convert ${watchedFromCurrency} to ${watchedToCurrency}`
+                : 'Convert'
+            }
           </Button>
         </div>
       </form>
