@@ -4,6 +4,8 @@ using Staxs.Wallet.Application.Services;
 using Staxs.Wallet.Domain.Entities;
 using Staxs.Wallet.Domain.Enums;
 using Staxs.Wallet.Infrastructure.Data;
+using Google.Apis.Auth;
+using Google.Apis.Auth.OAuth2;
 
 namespace Staxs.Wallet.Infrastructure.Services;
 
@@ -89,6 +91,73 @@ public class AuthService : IAuthService
                 Role = user.Role.ToString()
             }
         };
+    }
+
+    public async Task<AuthResponse> GoogleLoginAsync(GoogleLoginRequest request)
+    {
+        try
+        {
+            // Verify the Google ID token
+            var payload = await GoogleJsonWebSignature.ValidateAsync(request.IdToken);
+            
+            if (payload?.Email == null)
+                throw new UnauthorizedAccessException("Invalid Google token");
+
+            // Check if user already exists
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Email == payload.Email);
+
+            if (user == null)
+            {
+                // Create new user from Google account
+                user = new User
+                {
+                    Id = Guid.NewGuid(),
+                    Email = payload.Email,
+                    Username = payload.Name ?? payload.Email.Split('@')[0],
+                    PasswordHash = string.Empty, // No password for Google auth users
+                    Role = UserRole.User,
+                    Status = UserStatus.Active,
+                    IsFrozen = false,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+
+                // Create wallet accounts for the new user
+                await _walletService.CreateWalletAccountsForUserAsync(user.Id);
+            }
+            else
+            {
+                // Check if existing user is banned
+                if (user.Status == UserStatus.Banned)
+                    throw new UnauthorizedAccessException("Account is banned");
+            }
+
+            // Generate JWT token
+            var token = _jwtService.GenerateToken(user);
+
+            return new AuthResponse
+            {
+                Token = token,
+                User = new UserDto
+                {
+                    Id = user.Id,
+                    Email = user.Email,
+                    Username = user.Username,
+                    Role = user.Role.ToString()
+                }
+            };
+        }
+        catch (InvalidJwtException)
+        {
+            throw new UnauthorizedAccessException("Invalid Google token");
+        }
+        catch (Exception ex) when (ex is not UnauthorizedAccessException)
+        {
+            throw new InvalidOperationException("Google authentication failed");
+        }
     }
 
     public async Task<UserProfileDto> GetUserProfileAsync(Guid userId)
