@@ -15,7 +15,7 @@ public class CoinGeckoService : ICoinGeckoService
     private readonly AppDbContext _context;
     private readonly ILogger<CoinGeckoService> _logger;
     private readonly string _apiKey;
-    private readonly string _baseUrl = "https://api.coingecko.com/api/v3";
+    private readonly string _baseUrl;
     
     // Simple in-memory cache to avoid rate limits.
     // Instance-level to avoid cross-test contamination.
@@ -32,21 +32,49 @@ public class CoinGeckoService : ICoinGeckoService
         _context = context;
         _logger = logger;
         _apiKey = Environment.GetEnvironmentVariable("COINGECKO_API_KEY") ?? "";
+        _baseUrl = Environment.GetEnvironmentVariable("COINGECKO_BASE_URL") ?? "https://api.coingecko.com/api/v3";
 
         // Set up HttpClient headers only - we'll use full URLs
         _httpClient.DefaultRequestHeaders.Add("User-Agent", "StaxsWallet/1.0");
         if (!string.IsNullOrEmpty(_apiKey))
         {
-            // Use the correct header for Pro API keys
-            if (_apiKey.StartsWith("CG-"))
+            // CoinGecko uses different base URLs/headers depending on plan.
+            // Default to demo (api.coingecko.com + x-cg-demo-api-key). For Pro, set:
+            // COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3 and/or COINGECKO_API_KEY_HEADER=x-cg-pro-api-key
+            var headerName = Environment.GetEnvironmentVariable("COINGECKO_API_KEY_HEADER");
+            if (string.IsNullOrWhiteSpace(headerName))
             {
-                _httpClient.DefaultRequestHeaders.Add("x-cg-pro-api-key", _apiKey);
+                headerName = _baseUrl.Contains("pro-api.coingecko.com", StringComparison.OrdinalIgnoreCase)
+                    ? "x-cg-pro-api-key"
+                    : "x-cg-demo-api-key";
             }
-            else
-            {
-                _httpClient.DefaultRequestHeaders.Add("x-cg-demo-api-key", _apiKey);
-            }
+
+            _httpClient.DefaultRequestHeaders.TryAddWithoutValidation(headerName, _apiKey);
         }
+    }
+
+    private string WithApiKey(string url)
+    {
+        if (string.IsNullOrEmpty(_apiKey))
+        {
+            return url;
+        }
+
+        // Demo plans attribute usage when the key is included as a query param.
+        // Keep header support, but also append the query param automatically for the demo base URL.
+        if (!_baseUrl.Contains("api.coingecko.com", StringComparison.OrdinalIgnoreCase) ||
+            _baseUrl.Contains("pro-api.coingecko.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return url;
+        }
+
+        if (url.Contains("x_cg_demo_api_key=", StringComparison.OrdinalIgnoreCase))
+        {
+            return url;
+        }
+
+        var separator = url.Contains('?') ? '&' : '?';
+        return $"{url}{separator}x_cg_demo_api_key={Uri.EscapeDataString(_apiKey)}";
     }
 
     public async Task<Dictionary<string, decimal>> GetCurrentPricesAsync(string[]? currencies = null)
@@ -76,7 +104,7 @@ public class CoinGeckoService : ICoinGeckoService
         try
         {
             var url = $"{_baseUrl}/simple/price?ids=bitcoin&vs_currencies={currencyList}&include_24hr_change=true";
-            var response = await _httpClient.GetStringAsync(url);
+            var response = await _httpClient.GetStringAsync(WithApiKey(url));
             
             var jsonDoc = JsonDocument.Parse(response);
             var bitcoinData = jsonDoc.RootElement.GetProperty("bitcoin");
@@ -109,7 +137,7 @@ public class CoinGeckoService : ICoinGeckoService
         try
         {
             var url = $"{_baseUrl}/coins/{coinId}/market_chart?vs_currency={vsCurrency}&days={days}";
-            var response = await _httpClient.GetStringAsync(url);
+            var response = await _httpClient.GetStringAsync(WithApiKey(url));
             
             var jsonDoc = JsonDocument.Parse(response);
             var pricesArray = jsonDoc.RootElement.GetProperty("prices");
@@ -141,7 +169,7 @@ public class CoinGeckoService : ICoinGeckoService
         try
         {
             var url = $"{_baseUrl}/exchange_rates";
-            var response = await _httpClient.GetStringAsync(url);
+            var response = await _httpClient.GetStringAsync(WithApiKey(url));
             
             var jsonDoc = JsonDocument.Parse(response);
             var rates = jsonDoc.RootElement.GetProperty("rates");
