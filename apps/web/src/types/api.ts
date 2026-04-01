@@ -1,0 +1,76 @@
+// Auth Types
+export interface RegisterRequest {
+  email: string;
+  username: string;
+  password: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  username: string;
+  role: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  username: string;
+  role: string;
+  status: string;
+  isFrozen: boolean;
+}
+
+// Dashboard Types
+export interface Balance {
+  currency: string;
+  balance: number;
+}
+
+export interface ExchangeRates {
+  BTC_USD: number;
+  BTC_EUR: number;
+  USD_EUR: number;
+}
+
+export interface PriceHistoryPoint {
+  date: string;
+  usd: number;
+  eur: number;
+}
+
+export interface Transaction {
+  id: string;
+  type: string;
+  status: string;
+  currency: string;
+  amount: number;
+  direction: "debit" | "credit";
+  description: string;
+  counterpartyUsername: string;
+  createdAt: string;
+}
+
+export interface DashboardResponse {
+  balances: Balance[];
+  rates: ExchangeRates;
+  priceHistory: PriceHistoryPoint[];
+  recentTransactions: Transaction[];
+}
+
+// Common API Response wrapper
+export interface ApiResponse<T = any> {
+  data?: T;
+  error?: string;
+  success?: boolean;
+}
