@@ -28,3 +28,6 @@ coverage/
 
 # macOS
 .DS_Store
+
+# Stax configuration and cache
+.stax/
