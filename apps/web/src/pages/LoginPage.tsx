@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { authApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -22,6 +23,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { theme } = useTheme();
   const [error, setError] = useState<string>('');
 
   const {
@@ -49,27 +51,41 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 dotted-bg">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-            Sign in to Staxs Wallet
+          <h2 className={`mt-6 text-3xl font-extrabold ${
+            theme === 'dark' ? 'text-white' : 'text-gray-900'
+          }`}>
+            wallet.staxs.dev //
           </h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className={`mt-2 text-sm ${
+            theme === 'dark' ? 'text-gray-200' : 'text-gray-600'
+          }`}>
             Or{' '}
             <Link
               to="/register"
-              className="font-medium text-indigo-600 hover:text-indigo-500"
+              className={`font-medium ${
+                theme === 'dark' 
+                  ? 'text-blue-400 hover:text-blue-300' 
+                  : 'text-indigo-600 hover:text-indigo-500'
+              }`}
             >
               create a new account
             </Link>
           </p>
         </div>
 
-        <Card>
+        <Card className={`${
+          theme === 'dark' 
+            ? 'bg-neutral-900/95 border-neutral-800/60 backdrop-blur-sm' 
+            : 'bg-white/80 border-gray-200/50 backdrop-blur-sm'
+        }`}>
           <CardHeader>
-            <CardTitle>Login</CardTitle>
-            <CardDescription>
+            <CardTitle className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>
+              Login
+            </CardTitle>
+            <CardDescription className={theme === 'dark' ? 'text-gray-200' : 'text-gray-600'}>
               Enter your email and password to access your wallet.
             </CardDescription>
           </CardHeader>
@@ -84,7 +100,13 @@ const LoginPage: React.FC = () => {
                     <span className="w-full border-t" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-muted-foreground">Or continue with email</span>
+                    <span className={`px-2 ${
+                      theme === 'dark' 
+                        ? 'bg-neutral-900 text-gray-400' 
+                        : 'bg-white text-muted-foreground'
+                    }`}>
+                      Or continue with email
+                    </span>
                   </div>
                 </div>
               </div>
@@ -92,18 +114,29 @@ const LoginPage: React.FC = () => {
               {/* Email/Password Form */}
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 {error && (
-                  <div className="text-red-600 text-sm bg-red-50 p-3 rounded">
+                  <div className={`text-red-600 text-sm p-3 rounded ${
+                    theme === 'dark' ? 'bg-neutral-800/60' : 'bg-red-50'
+                  }`}>
                     {error}
                   </div>
                 )}
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label 
+                  htmlFor="email" 
+                  className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+                >
+                  Email Address
+                </Label>
                 <Input
                   id="email"
                   type="email"
                   {...register('email')}
-                  className={errors.email ? 'border-red-500' : ''}
+                  className={`${errors.email ? 'border-red-500' : ''} ${
+                    theme === 'dark' 
+                      ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400' 
+                      : 'bg-white border-gray-300'
+                  }`}
                 />
                 {errors.email && (
                   <p className="text-red-600 text-sm">{errors.email.message}</p>
@@ -111,12 +144,21 @@ const LoginPage: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label 
+                  htmlFor="password" 
+                  className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+                >
+                  Password
+                </Label>
                 <Input
                   id="password"
                   type="password"
                   {...register('password')}
-                  className={errors.password ? 'border-red-500' : ''}
+                  className={`${errors.password ? 'border-red-500' : ''} ${
+                    theme === 'dark' 
+                      ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400' 
+                      : 'bg-white border-gray-300'
+                  }`}
                 />
                 {errors.password && (
                   <p className="text-red-600 text-sm">{errors.password.message}</p>

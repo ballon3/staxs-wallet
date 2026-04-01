@@ -1,3 +1,46 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+  .bg-dotted-grid {
+    background-image: radial-gradient(circle, #e5e7eb 0.5px, transparent 0.5px);
+    background-size: 24px 24px;
+    background-position: 0 0;
+  }
+  
+  .bg-dotted-grid-dark {
+    background-image: radial-gradient(circle, #374151 0.5px, transparent 0.5px);
+    background-size: 24px 24px;
+    background-position: 0 0;
+  }
+  
+  /* Consistent Dark Theme Colors */
+  .dark-bg-primary {
+    background-color: #0f0f0f; /* Very dark background */
+  }
+  
+  .dark-bg-secondary {
+    background-color: #1a1a1a; /* Dark card backgrounds */
+  }
+  
+  .dark-bg-tertiary {
+    background-color: #262626; /* Slightly lighter dark elements */
+  }
+  
+  .dark-border {
+    border-color: #404040; /* Dark borders */
+  }
+  
+  .dark-text-primary {
+    color: #ffffff; /* Pure white text */
+  }
+  
+  .dark-text-secondary {
+    color: #e5e5e5; /* Light grey text */
+  }
+  
+  .dark-text-tertiary {
+    color: #a3a3a3; /* Medium grey text */
+  }
+}

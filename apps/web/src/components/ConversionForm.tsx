@@ -10,6 +10,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { ArrowUpDown, ArrowRight } from 'lucide-react';
+import { useTheme } from '../contexts/ThemeContext';
 
 // Form validation schema
 const conversionSchema = z.object({
@@ -31,6 +32,7 @@ interface ConversionFormProps {
 }
 
 export default function ConversionForm({ onSuccess, onCancel }: ConversionFormProps) {
+  const { theme } = useTheme();
   const [submitError, setSubmitError] = useState<string>('');
   const [currentRate, setCurrentRate] = useState<number | null>(null);
   const [estimatedAmount, setEstimatedAmount] = useState<number | null>(null);
@@ -138,8 +140,16 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
   };
 
   return (
-    <Card className="p-6 max-w-md mx-auto">
-      <h2 className="text-xl font-semibold mb-6">Convert Currency</h2>
+    <Card className={`p-6 max-w-md mx-auto ${
+      theme === 'dark' 
+        ? 'bg-neutral-900/95 border-neutral-800/60 backdrop-blur-sm' 
+        : 'bg-white/80 border-gray-200/50 backdrop-blur-sm'
+    }`}>
+      <h2 className={`text-xl font-semibold mb-6 ${
+        theme === 'dark' ? 'text-white' : 'text-gray-900'
+      }`}>
+        Convert Currency
+      </h2>
       
       <form onSubmit={handleSubmit((data) => {
         console.log('Form submitted with handleSubmit wrapper');
@@ -147,10 +157,19 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
       })} className="space-y-6">
         {/* From Currency */}
         <div className="space-y-2">
-          <Label htmlFor="fromCurrency">From</Label>
+          <Label 
+            htmlFor="fromCurrency" 
+            className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+          >
+            From
+          </Label>
           <select
             {...register('fromCurrency')}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              theme === 'dark' 
+                ? 'bg-neutral-800/60 border-neutral-700 text-white' 
+                : 'border-gray-300 bg-white'
+            }`}
             disabled={isSubmitting}
           >
             <option value="">Select currency</option>
@@ -162,7 +181,9 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
             <div className="text-red-500 text-sm">{errors.fromCurrency.message}</div>
           )}
           {watchedFromCurrency && (
-            <div className="text-sm text-gray-600">
+            <div className={`text-sm ${
+              theme === 'dark' ? 'text-gray-200' : 'text-gray-600'
+            }`}>
               Available: {formatCurrency(getBalanceForCurrency(watchedFromCurrency) || 0, watchedFromCurrency)}
             </div>
           )}
@@ -185,10 +206,19 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
 
         {/* To Currency */}
         <div className="space-y-2">
-          <Label htmlFor="toCurrency">To</Label>
+          <Label 
+            htmlFor="toCurrency" 
+            className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+          >
+            To
+          </Label>
           <select
             {...register('toCurrency')}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              theme === 'dark' 
+                ? 'bg-neutral-800/60 border-neutral-700 text-white' 
+                : 'border-gray-300 bg-white'
+            }`}
             disabled={isSubmitting}
           >
             <option value="">Select currency</option>
@@ -203,7 +233,10 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
 
         {/* Amount Input */}
         <div className="space-y-2">
-          <Label htmlFor="amount">
+          <Label 
+            htmlFor="amount"
+            className={theme === 'dark' ? 'text-gray-200' : 'text-gray-900'}
+          >
             Amount{watchedFromCurrency ? ` (${watchedFromCurrency})` : ''}
           </Label>
           <div className="relative">
