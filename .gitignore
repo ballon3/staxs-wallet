@@ -16,6 +16,8 @@
 # Frontend
 **/node_modules/
 **/dist/
+**/dist-ssr/
+**/.vite/
 coverage/
 
 # Logs

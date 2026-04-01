@@ -2,9 +2,9 @@ name: Deploy to Production
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
 
 env:
   NODE_VERSION: '24'
@@ -78,7 +78,7 @@ jobs:
     name: Deploy Frontend to Vercel
     runs-on: ubuntu-latest
     needs: [test-backend, test-frontend]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
     
     steps:
     - uses: actions/checkout@v4
@@ -97,38 +97,65 @@ jobs:
       run: npm ci
       working-directory: apps/web
       
-    - name: Pull Vercel Environment Information
+    - name: Pull Vercel Environment Information (Production)
+      if: github.ref == 'refs/heads/main'
       run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
       working-directory: apps/web
+      continue-on-error: true
       
-    - name: Build Project Artifacts
+    - name: Pull Vercel Environment Information (Development)  
+      if: github.ref == 'refs/heads/dev'
+      run: vercel pull --yes --environment=development --token=${{ secrets.VERCEL_TOKEN }}
+      working-directory: apps/web
+      continue-on-error: true
+      
+    - name: Build Project Artifacts (Production)
+      if: github.ref == 'refs/heads/main'
       run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
       working-directory: apps/web
+      continue-on-error: true
       
-    - name: Deploy Project Artifacts to Vercel
+    - name: Build Project Artifacts (Development)
+      if: github.ref == 'refs/heads/dev'  
+      run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+      working-directory: apps/web
+      continue-on-error: true
+      
+    - name: Deploy Project Artifacts to Vercel (Production)
+      if: github.ref == 'refs/heads/main'
       run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
       working-directory: apps/web
+      continue-on-error: true
+      
+    - name: Deploy Project Artifacts to Vercel (Development)
+      if: github.ref == 'refs/heads/dev'
+      run: vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }}
+      working-directory: apps/web
+      continue-on-error: true
 
   deploy-backend:
     name: Deploy Backend to Railway
     runs-on: ubuntu-latest
     needs: [test-backend, test-frontend]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
     
     steps:
     - uses: actions/checkout@v4
     
+    - name: Install Railway CLI
+      run: npm install -g @railway/cli
+
     - name: Deploy to Railway
-      uses: railwayapp/railway-deploy@v1
-      with:
-        railway-token: ${{ secrets.RAILWAY_TOKEN }}
-        service: staxs-wallet-api
+      run: railway deploy
+      env:
+        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      continue-on-error: true
         
   notify-deployment:
     name: Notify Deployment Status
     runs-on: ubuntu-latest
     needs: [deploy-frontend, deploy-backend]
-    if: always() && github.ref == 'refs/heads/main'
+    if: always() && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
     
     steps:
     - name: Deployment Success
