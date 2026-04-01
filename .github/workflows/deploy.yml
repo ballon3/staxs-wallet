@@ -145,8 +145,28 @@ jobs:
     - name: Install Railway CLI
       run: npm install -g @railway/cli
 
+    - name: Verify Railway Token
+      run: |
+        if [ -z "$RAILWAY_TOKEN" ]; then
+          echo "❌ RAILWAY_TOKEN is not set in GitHub secrets"
+          exit 1
+        fi
+        echo "✅ Railway token found"
+      env:
+        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+    - name: Link Railway Project
+      run: |
+        echo "🔗 Linking to staxs-wallet project..."
+        railway link staxs-wallet
+      env:
+        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
     - name: Deploy to Railway
-      run: railway deploy
+      run: |
+        echo "🚀 Deploying to Railway..."
+        railway deploy --detach
+        echo "✅ Railway deployment initiated"
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
       continue-on-error: true
