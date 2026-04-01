@@ -1,13 +1,15 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { dashboardApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { LogOut } from 'lucide-react';
+import { LogOut, Send, ArrowUpDown, History } from 'lucide-react';
 
 const DashboardPage: React.FC = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['dashboard'],
@@ -104,6 +106,25 @@ const DashboardPage: React.FC = () => {
             ))}
           </div>
 
+          {/* Quick Actions */}
+          <div className="flex gap-4 mb-8">
+            <Button 
+              onClick={() => navigate('/send')} 
+              className="flex items-center gap-2"
+            >
+              <Send className="h-4 w-4" />
+              Send Money
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={() => navigate('/convert')} 
+              className="flex items-center gap-2"
+            >
+              <ArrowUpDown className="h-4 w-4" />
+              Convert
+            </Button>
+          </div>
+
           {/* Exchange Rates */}
           {data?.rates && (
             <Card className="mb-8">
@@ -132,9 +153,20 @@ const DashboardPage: React.FC = () => {
 
           {/* Recent Transactions */}
           <Card>
-            <CardHeader>
-              <CardTitle>Recent Transactions</CardTitle>
-              <CardDescription>Your latest wallet activity</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <div>
+                <CardTitle>Recent Transactions</CardTitle>
+                <CardDescription>Your latest wallet activity</CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/payments')}
+                className="flex items-center gap-2"
+              >
+                <History className="h-4 w-4" />
+                View All
+              </Button>
             </CardHeader>
             <CardContent>
               {data?.recentTransactions && data.recentTransactions.length > 0 ? (

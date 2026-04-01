@@ -7,6 +7,11 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
+import SendPage from './pages/SendPage';
+import PaymentsPage from './pages/PaymentsPage';
+import ConvertPage from './pages/ConvertPage';
+import BountiesPage from './pages/BountiesPage';
+import AdminPage from './pages/AdminPage';
 import LoadingSpinner from './components/LoadingSpinner';
 
 // Create a client
@@ -72,6 +77,46 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/send" 
+        element={
+          <ProtectedRoute>
+            <SendPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/payments" 
+        element={
+          <ProtectedRoute>
+            <PaymentsPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/convert" 
+        element={
+          <ProtectedRoute>
+            <ConvertPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/bounties" 
+        element={
+          <ProtectedRoute>
+            <BountiesPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin" 
+        element={
+          <ProtectedRoute>
+            <AdminPage />
           </ProtectedRoute>
         } 
       />

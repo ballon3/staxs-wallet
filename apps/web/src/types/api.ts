@@ -68,6 +68,37 @@ export interface DashboardResponse {
   recentTransactions: Transaction[];
 }
 
+// P2P Transfer Types
+export interface UserSearchResult {
+  id: string;
+  username: string;
+  email: string;
+}
+
+export interface SendMoneyRequest {
+  recipientUserId: string;
+  currency: string;
+  amount: number;
+  description?: string;
+}
+
+export interface SendMoneyResponse {
+  success: boolean;
+  referenceGroupId: string;
+}
+
+export interface PaymentHistoryItem {
+  id: string;
+  type: string;
+  status: string;
+  currency: string;
+  amount: number;
+  direction: "debit" | "credit";
+  description?: string;
+  counterpartyUsername: string;
+  createdAt: string;
+}
+
 // Common API Response wrapper
 export interface ApiResponse<T = any> {
   data?: T;

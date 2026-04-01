@@ -3,7 +3,11 @@ import type {
   RegisterRequest,
   AuthResponse,
   User,
-  DashboardResponse
+  DashboardResponse,
+  UserSearchResult,
+  SendMoneyRequest,
+  SendMoneyResponse,
+  PaymentHistoryItem
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
@@ -81,6 +85,25 @@ export const authApi = {
 export const dashboardApi = {
   getDashboard: async (): Promise<DashboardResponse> => {
     return fetchApi('/api/dashboard');
+  },
+};
+
+// P2P Transfer API
+export const p2pApi = {
+  searchUsers: async (query: string): Promise<UserSearchResult[]> => {
+    const encodedQuery = encodeURIComponent(query);
+    return fetchApi(`/api/users/search?q=${encodedQuery}`);
+  },
+
+  sendMoney: async (data: SendMoneyRequest): Promise<SendMoneyResponse> => {
+    return fetchApi('/api/payments/send', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  getPaymentHistory: async (): Promise<PaymentHistoryItem[]> => {
+    return fetchApi('/api/payments/history');
   },
 };
 
