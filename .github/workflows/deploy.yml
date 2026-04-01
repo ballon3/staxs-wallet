@@ -159,16 +159,23 @@ jobs:
     - name: Set up Railway Environment
       run: |
         echo "🔗 Setting up Railway deployment..."
-        # Railway CLI should automatically use RAILWAY_TOKEN from environment
         railway whoami || echo "Token verification failed"
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
     - name: Deploy to Railway
       run: |
-        echo "🚀 Deploying to Railway..."
-        railway deploy --detach
-        echo "✅ Railway deployment initiated"
+        echo "🚀 Deploying to Railway using up command..."
+        railway up --service backend --detach || {
+          echo "⚡ Railway up failed, trying alternative deployment..."
+          railway deploy --service backend --detach || {
+            echo "❌ Both deployment methods failed"
+            echo "📋 Railway status:"
+            railway status || echo "Status check failed"
+            exit 1
+          }
+        }
+        echo "✅ Railway deployment completed"
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
       continue-on-error: true
