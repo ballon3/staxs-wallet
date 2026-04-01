@@ -43,4 +43,32 @@
   .dark-text-tertiary {
     color: #a3a3a3; /* Medium grey text */
   }
+
+
+
+  /* Fix browser autofill white text in dark mode - apply to all inputs */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--autofill-bg, #262626) inset !important;
+    -webkit-text-fill-color: var(--autofill-text, white) !important;
+    color: var(--autofill-text, white) !important;
+  }
+
+  /* Firefox autofill fix */
+  input:-moz-autofill {
+    background-color: var(--autofill-bg, #262626) !important;
+    color: var(--autofill-text, white) !important;
+  }
+
+  /* Light mode autofill */
+  .light-theme input:-webkit-autofill,
+  .light-theme input:-webkit-autofill:hover,
+  .light-theme input:-webkit-autofill:focus,
+  .light-theme input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px white inset !important;
+    -webkit-text-fill-color: #111827 !important;
+    color: #111827 !important;
+  }
 }

@@ -9,7 +9,7 @@ export default function PaymentsPage() {
   const { theme } = useTheme();
 
   return (
-    <div className="min-h-screen dotted-bg">
+    <div className="min-h-screen">
       {/* Navigation */}
       <div className="absolute top-4 left-4 z-10">
         <Button

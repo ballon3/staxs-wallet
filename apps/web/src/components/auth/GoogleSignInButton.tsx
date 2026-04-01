@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { signInWithGoogle } from '../../services/firebaseAuth';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 
 interface GoogleSignInButtonProps {
   disabled?: boolean;
@@ -13,6 +14,7 @@ const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
   disabled = false, 
   className = '' 
 }) => {
+  const { theme } = useTheme();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>('');
   const { login } = useAuth();
@@ -55,11 +57,19 @@ const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         variant="outline"
         onClick={handleGoogleSignIn}
         disabled={disabled || isLoading}
-        className={`w-full flex items-center justify-center gap-3 ${className}`}
+        className={`w-full flex items-center justify-center gap-3 ${
+          theme === 'dark'
+            ? 'bg-neutral-800 border-neutral-700 text-white hover:bg-neutral-700'
+            : 'bg-white border-gray-300 text-gray-900 hover:bg-gray-50'
+        } ${className}`}
       >
         {isLoading ? (
           <>
-            <div className="w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin" />
+            <div className={`w-4 h-4 border-2 rounded-full animate-spin ${
+              theme === 'dark'
+                ? 'border-neutral-600 border-t-white'
+                : 'border-gray-300 border-t-gray-600'
+            }`} />
             Signing in with Google...
           </>
         ) : (
@@ -88,7 +98,11 @@ const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       </Button>
       
       {error && (
-        <div className="text-red-600 text-sm bg-red-50 p-2 rounded text-center">
+        <div className={`text-sm p-2 rounded text-center ${
+          theme === 'dark'
+            ? 'text-red-400 bg-red-900/20 border border-red-800'
+            : 'text-red-600 bg-red-50'
+        }`}>
           {error}
         </div>
       )}

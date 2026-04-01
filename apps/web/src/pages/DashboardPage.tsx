@@ -5,7 +5,7 @@ import { dashboardApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { isAdmin } from '../constants/roles';
-import { Button } from '../components/ui/button';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { LogOut, Send, ArrowUpDown, History, Shield, Trophy, Moon, Sun, Menu, X } from 'lucide-react';
 import { BitcoinPriceChart } from '../components/BitcoinPriceChart';
@@ -97,16 +97,7 @@ const DashboardPage: React.FC = () => {
   }
 
   return (
-    <div 
-      className="min-h-screen" 
-      style={{
-        backgroundColor: theme === 'dark' ? '#1f1f1f' : '#fafafa',
-        backgroundImage: theme === 'dark' 
-          ? 'radial-gradient(circle, #374151 1.2px, transparent 1.2px)'
-          : 'radial-gradient(circle, #d1d5db 1.2px, transparent 1.2px)',
-        backgroundSize: '20px 20px'
-      }}
-    >
+    <div className="min-h-screen">
       {/* Header */}
       <header className="relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -470,15 +461,22 @@ const DashboardPage: React.FC = () => {
                   Your latest wallet activity
                 </CardDescription>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
+              <button
                 onClick={() => navigate('/payments')}
-                className="flex items-center gap-2"
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg border ${
+                  theme === 'dark'
+                    ? 'border-white/10 text-white hover:bg-white/10'
+                    : 'border-white/20 text-gray-800 hover:bg-white/20'
+                } transition-all font-medium text-sm`}
+                style={{
+                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.15)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                }}
               >
                 <History className="h-4 w-4" />
                 View All
-              </Button>
+              </button>
             </CardHeader>
             <CardContent>
               {data?.recentTransactions && data.recentTransactions.length > 0 ? (

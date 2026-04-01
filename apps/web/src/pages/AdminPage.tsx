@@ -45,16 +45,7 @@ export default function AdminPage() {
 
   if (!userIsAdmin) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{
-          backgroundColor: theme === 'dark' ? '#1f1f1f' : '#fafafa',
-          backgroundImage: theme === 'dark'
-            ? 'radial-gradient(circle, #374151 1.2px, transparent 1.2px)'
-            : 'radial-gradient(circle, #d1d5db 1.2px, transparent 1.2px)',
-          backgroundSize: '20px 20px'
-        }}
-      >
+      <div className="min-h-screen flex items-center justify-center">
         {/* Navigation */}
         <div className="absolute top-4 left-4 z-10">
           <Button
@@ -112,13 +103,6 @@ export default function AdminPage() {
   return (
     <div
       className="min-h-screen"
-      style={{
-        backgroundColor: theme === 'dark' ? '#1f1f1f' : '#fafafa',
-        backgroundImage: theme === 'dark'
-          ? 'radial-gradient(circle, #374151 1.2px, transparent 1.2px)'
-          : 'radial-gradient(circle, #d1d5db 1.2px, transparent 1.2px)',
-        backgroundSize: '20px 20px'
-      }}
     >
       {/* Navigation */}
       <div className="absolute top-4 left-4 z-10">
@@ -227,14 +211,33 @@ export default function AdminPage() {
                             }`}>
                               {targetUser.username}
                             </h3>
-                            <Badge variant={isAdmin(targetUser.role) ? 'destructive' : 'secondary'}>
+                            <Badge 
+                              variant={isAdmin(targetUser.role) ? 'destructive' : 'secondary'}
+                              className={isAdmin(targetUser.role) ? '' : 
+                                theme === 'dark' 
+                                  ? 'bg-neutral-700 text-gray-200 border-neutral-600' 
+                                  : ''
+                              }
+                            >
                               {targetUser.role}
                             </Badge>
                             {targetUser.status === 'Banned' && (
-                              <Badge variant="destructive">Banned</Badge>
+                              <Badge 
+                                variant="destructive"
+                                className={theme === 'dark' ? 'bg-red-900 text-red-200 border-red-700' : ''}
+                              >
+                                Banned
+                              </Badge>
                             )}
                             {targetUser.isFrozen && (
-                              <Badge variant="outline" className="border-orange-500 text-orange-600">
+                              <Badge 
+                                variant="outline" 
+                                className={
+                                  theme === 'dark'
+                                    ? 'border-orange-400 text-orange-300 bg-orange-900/20'
+                                    : 'border-orange-500 text-orange-600'
+                                }
+                              >
                                 Frozen
                               </Badge>
                             )}

@@ -15,6 +15,7 @@ import ConvertPage from './pages/ConvertPage';
 import BountiesPage from './pages/BountiesPage';
 import AdminPage from './pages/AdminPage';
 import LoadingSpinner from './components/LoadingSpinner';
+import Footer from './components/Footer';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -60,7 +61,7 @@ function AppContent() {
   
   return (
     <div 
-      className="min-h-screen"
+      className="min-h-screen flex flex-col"
       style={{
         backgroundColor: theme === 'dark' ? '#050505' : '#fafafa',
         backgroundImage: theme === 'dark' 
@@ -69,73 +70,76 @@ function AppContent() {
         backgroundSize: '20px 20px'
       }}
     >
-      <Routes>
-        <Route 
-          path="/login" 
-          element={
-            <PublicRoute>
-              <LoginPage />
-            </PublicRoute>
-          } 
-        />
-        <Route 
-          path="/register" 
-          element={
-            <PublicRoute>
-              <RegisterPage />
-            </PublicRoute>
-          } 
-        />
-        <Route 
-          path="/dashboard" 
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/send" 
-          element={
-            <ProtectedRoute>
-              <SendPage />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/payments" 
-          element={
-            <ProtectedRoute>
-              <PaymentsPage />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/convert" 
-          element={
-            <ProtectedRoute>
-              <ConvertPage />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/bounties" 
-          element={
-            <ProtectedRoute>
-              <BountiesPage />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/admin" 
-          element={
-            <ProtectedRoute>
-              <AdminPage />
-            </ProtectedRoute>
-          } 
-        />
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
+      <div className="flex-1">
+        <Routes>
+          <Route 
+            path="/login" 
+            element={
+              <PublicRoute>
+                <LoginPage />
+              </PublicRoute>
+            } 
+          />
+          <Route 
+            path="/register" 
+            element={
+              <PublicRoute>
+                <RegisterPage />
+              </PublicRoute>
+            } 
+          />
+          <Route 
+            path="/dashboard" 
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/send" 
+            element={
+              <ProtectedRoute>
+                <SendPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/payments" 
+            element={
+              <ProtectedRoute>
+                <PaymentsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/convert" 
+            element={
+              <ProtectedRoute>
+                <ConvertPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/bounties" 
+            element={
+              <ProtectedRoute>
+                <BountiesPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin" 
+            element={
+              <ProtectedRoute>
+                <AdminPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </div>
+      <Footer />
     </div>
   );
 }
