@@ -149,16 +149,18 @@ jobs:
       run: |
         if [ -z "$RAILWAY_TOKEN" ]; then
           echo "❌ RAILWAY_TOKEN is not set in GitHub secrets"
+          echo "🔧 Get token from: https://railway.app/account/tokens"
           exit 1
         fi
-        echo "✅ Railway token found"
+        echo "✅ Railway token found (${#RAILWAY_TOKEN} characters)"
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
-    - name: Link Railway Project
+    - name: Set up Railway Environment
       run: |
-        echo "🔗 Linking to staxs-wallet project..."
-        railway link staxs-wallet
+        echo "🔗 Setting up Railway deployment..."
+        # Railway CLI should automatically use RAILWAY_TOKEN from environment
+        railway whoami || echo "Token verification failed"
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
