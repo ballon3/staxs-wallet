@@ -54,6 +54,17 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
+    /// Admin can unban a previously banned user
+    /// </summary>
+    [HttpPost("users/{userId:guid}/unban")]
+    public async Task<ActionResult<UserActionResponse>> UnbanUser(Guid userId)
+    {
+        var adminUserId = GetCurrentUserId();
+        var response = await _adminService.UnbanUserAsync(adminUserId, userId);
+        return Ok(response);
+    }
+
+    /// <summary>
     /// Admin can freeze an account; frozen account cannot transact
     /// </summary>
     [HttpPost("users/{userId:guid}/freeze")]

@@ -61,8 +61,9 @@ public class AdminService : IAdminService
             throw new ArgumentException("Top-up amount must be greater than zero");
         }
 
-        // Start database transaction for atomic operation
-        using var dbTransaction = await _context.Database.BeginTransactionAsync();
+        // Start database transaction for atomic operation (skip for in-memory testing)
+        var isInMemory = _context.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
+        using var dbTransaction = isInMemory ? null : await _context.Database.BeginTransactionAsync();
         
         try
         {
@@ -131,7 +132,10 @@ public class AdminService : IAdminService
             _context.Transactions.Add(transaction);
             _context.AdminActions.Add(adminAction);
             await _context.SaveChangesAsync();
-            await dbTransaction.CommitAsync();
+            if (dbTransaction != null)
+            {
+                await dbTransaction.CommitAsync();
+            }
 
             _logger.LogInformation("Admin {AdminId} topped up {Amount} {Currency} to user {UserId}. New balance: {NewBalance}", 
                 adminUserId, request.Amount, currency, request.UserId, targetAccount.Balance);
@@ -145,7 +149,10 @@ public class AdminService : IAdminService
         }
         catch
         {
-            await dbTransaction.RollbackAsync();
+            if (dbTransaction != null)
+            {
+                await dbTransaction.RollbackAsync();
+            }
             throw;
         }
     }
@@ -217,6 +224,71 @@ public class AdminService : IAdminService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to ban user {UserId}", targetUserId);
+            throw;
+        }
+    }
+
+    public async Task<UserActionResponse> UnbanUserAsync(Guid adminUserId, Guid targetUserId)
+    {
+        try
+        {
+            // Validate admin exists and is admin role
+            var admin = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == adminUserId && u.Role == UserRole.Admin);
+            
+            if (admin == null)
+            {
+                throw new UnauthorizedAccessException("Only administrators can unban users");
+            }
+
+            // Validate target user exists and is banned
+            var targetUser = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == targetUserId);
+            
+            if (targetUser == null)
+            {
+                throw new InvalidOperationException("Target user not found");
+            }
+
+            if (targetUser.Status != UserStatus.Banned)
+            {
+                return new UserActionResponse
+                {
+                    Success = false,
+                    Message = "User is not currently banned"
+                };
+            }
+
+            // Unban the user (set back to Active status)
+            targetUser.Status = UserStatus.Active;
+            targetUser.UpdatedAt = DateTime.UtcNow;
+
+            // Create admin action record
+            var adminAction = new AdminAction
+            {
+                Id = Guid.NewGuid(),
+                AdminUserId = adminUserId,
+                TargetUserId = targetUserId,
+                Type = AdminActionType.UserUnban,
+                Description = $"Unbanned user {targetUser.Username}",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.AdminActions.Add(adminAction);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Admin {AdminId} unbanned user {UserId} ({Username})", 
+                adminUserId, targetUserId, targetUser.Username);
+
+            return new UserActionResponse
+            {
+                Success = true,
+                Message = $"User {targetUser.Username} has been unbanned successfully"
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to unban user {UserId}", targetUserId);
             throw;
         }
     }
