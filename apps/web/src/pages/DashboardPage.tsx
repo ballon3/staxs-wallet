@@ -345,10 +345,10 @@ const DashboardPage: React.FC = () => {
 
         {/* Glass-style Live Rates Dossier Note - Full Width */}
         {data?.rates && (
-          <div className="absolute top-full left-0 right-0 mt-2 z-10">
+          <div className="absolute top-full left-0 right-0 mt-1 z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="p-3">
-                 <div className="flex items-center justify-between">
+              <div className="p-2">
+                  <div className="flex items-center justify-between">
                    <div className="flex items-center gap-1">
                      <h3 className={`text-xs font-medium uppercase tracking-wide ${
                        theme === 'dark' ? 'text-white' : 'text-gray-800'
@@ -361,7 +361,7 @@ const DashboardPage: React.FC = () => {
                      </span>
                    </div>
                   
-                   <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-4">
                      <div className="flex items-center gap-2">
                        <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                          <span className="text-yellow-500">₿</span>/<span className="text-green-600">$</span>
@@ -397,10 +397,10 @@ const DashboardPage: React.FC = () => {
 
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto pt-20 pb-6 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto pt-16 pb-6 sm:px-6 lg:px-8">
         {/* Balance Cards */}
         <div className="px-4 py-6 sm:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
              {data?.balances.map((balance) => (
                 <Card 
                   key={balance.currency}
