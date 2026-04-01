@@ -1,18 +1,6 @@
 {
-  "version": 2,
-  "buildCommand": "cd apps/web && npm run build",
-  "devCommand": "cd apps/web && npm run dev",
-  "installCommand": "cd apps/web && npm install",
+  "buildCommand": "cd apps/web && npm install && npm run build",
   "outputDirectory": "apps/web/dist",
-  "build": {
-    "env": {
-      "NODE_VERSION": "24"
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
+  "installCommand": "npm install --prefix apps/web",
+  "devCommand": "cd apps/web && npm run dev"
 }
