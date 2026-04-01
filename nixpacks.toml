@@ -1,0 +1,17 @@
+[phases.setup]
+nixPkgs = ["dotnet-sdk_8"]
+
+[phases.install]
+cmds = ["cd apps/api && dotnet restore"]
+
+[phases.build] 
+cmds = [
+  "cd apps/api",
+  "dotnet publish Staxs.Wallet.Api/Staxs.Wallet.Api.csproj -c Release -o /opt/railway/app --no-restore"
+]
+
+[start]
+cmd = "dotnet /opt/railway/app/Staxs.Wallet.Api.dll"
+
+[variables]
+NIXPACKS_BUILD_CMD = "cd apps/api && dotnet publish Staxs.Wallet.Api/Staxs.Wallet.Api.csproj -c Release -o /opt/railway/app"

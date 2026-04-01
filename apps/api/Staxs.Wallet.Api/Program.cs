@@ -26,6 +26,10 @@ else
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure port for Railway deployment
+var appPort = Environment.GetEnvironmentVariable("PORT") ?? "5200";
+builder.WebHost.UseUrls($"http://0.0.0.0:{appPort}");
+
 // Add services to the container
 builder.Services.AddControllers();
 

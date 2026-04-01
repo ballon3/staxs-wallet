@@ -2,20 +2,17 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
 WORKDIR /app
 
-# Copy csproj files and restore dependencies
-COPY apps/api/Staxs.Wallet.Api/Staxs.Wallet.Api.csproj apps/api/Staxs.Wallet.Api/
-COPY apps/api/Staxs.Wallet.Application/Staxs.Wallet.Application.csproj apps/api/Staxs.Wallet.Application/
-COPY apps/api/Staxs.Wallet.Domain/Staxs.Wallet.Domain.csproj apps/api/Staxs.Wallet.Domain/
-COPY apps/api/Staxs.Wallet.Infrastructure/Staxs.Wallet.Infrastructure.csproj apps/api/Staxs.Wallet.Infrastructure/
+# Copy entire project structure first
+COPY . .
 
-# Restore dependencies
-RUN dotnet restore apps/api/Staxs.Wallet.Api/Staxs.Wallet.Api.csproj
+# Set working directory to the API project
+WORKDIR /app/apps/api
 
-# Copy the rest of the application
-COPY apps/api/ apps/api/
+# Restore dependencies from the API directory
+RUN dotnet restore Staxs.Wallet.Api/Staxs.Wallet.Api.csproj
 
-# Build the application
-RUN dotnet publish apps/api/Staxs.Wallet.Api/Staxs.Wallet.Api.csproj -c Release -o out
+# Build and publish the application
+RUN dotnet publish Staxs.Wallet.Api/Staxs.Wallet.Api.csproj -c Release -o /app/out
 
 # Use runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
