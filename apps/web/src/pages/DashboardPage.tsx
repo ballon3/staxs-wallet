@@ -347,21 +347,7 @@ const DashboardPage: React.FC = () => {
         {data?.rates && (
           <div className="absolute top-full left-0 right-0 mt-2 z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div 
-                className={`backdrop-blur-md border rounded-lg p-3 ${
-                  theme === 'dark' ? 'border-white/5' : 'border-white/10'
-                }`}
-                style={{
-                  background: theme === 'dark' 
-                    ? 'rgba(23, 23, 23, 0.15)' 
-                    : 'rgba(255, 255, 255, 0.03)',
-                  backdropFilter: 'blur(25px)',
-                  WebkitBackdropFilter: 'blur(25px)',
-                  boxShadow: theme === 'dark' 
-                    ? '0 8px 32px rgba(0, 0, 0, 0.5)' 
-                    : '0 8px 32px rgba(0, 0, 0, 0.1)',
-                }}
-              >
+              <div className="p-3">
                  <div className="flex items-center justify-between">
                    <div className="flex items-center gap-1">
                      <h3 className={`text-xs font-medium uppercase tracking-wide ${

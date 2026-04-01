@@ -56,7 +56,7 @@ public class AuthIntegrationTests : IClassFixture<TestWebApplicationFactory<Prog
         // Verify user was created in database
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var userInDb = await context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        var userInDb = await context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == request.Email.ToLowerInvariant());
         userInDb.Should().NotBeNull();
 
         // Verify wallet accounts were created

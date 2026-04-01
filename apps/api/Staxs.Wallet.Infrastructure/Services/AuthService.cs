@@ -27,8 +27,11 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
+        // Normalize email to lowercase for consistency
+        var normalizedEmail = request.Email.ToLowerInvariant();
+        
         // Check if user already exists
-        if (await _context.Users.AnyAsync(u => u.Email == request.Email))
+        if (await _context.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail))
             throw new InvalidOperationException("User with this email already exists");
 
         if (await _context.Users.AnyAsync(u => u.Username == request.Username))
@@ -38,7 +41,7 @@ public class AuthService : IAuthService
         var user = new User
         {
             Id = Guid.NewGuid(),
-            Email = request.Email,
+            Email = normalizedEmail,
             Username = request.Username,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Role = UserRole.User,
@@ -71,8 +74,11 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
+        // Normalize email to lowercase for case-insensitive lookup
+        var normalizedEmail = request.Email.ToLowerInvariant();
+        
         var user = await _context.Users
-            .FirstOrDefaultAsync(u => u.Email == request.Email);
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
 
         if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
             throw new UnauthorizedAccessException("Invalid email or password");
@@ -159,25 +165,27 @@ public class AuthService : IAuthService
                 throw new UnauthorizedAccessException("Invalid Google token - no email found");
             }
 
-            _logger.LogInformation("Processing Google login for email: {Email}", email);
+            // Normalize email to lowercase for consistency
+            var normalizedEmail = email.ToLowerInvariant();
+            _logger.LogInformation("Processing Google login for email: {Email}", normalizedEmail);
 
             // Check if user already exists
             var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == email);
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
 
             if (user == null)
             {
-                _logger.LogInformation("Creating new user from Google account: {Email}", email);
+                _logger.LogInformation("Creating new user from Google account: {Email}", normalizedEmail);
                 var baseUsername = !string.IsNullOrWhiteSpace(name)
                     ? name
-                    : email.Split('@')[0];
+                    : normalizedEmail.Split('@')[0];
                 var uniqueUsername = await GenerateUniqueUsernameAsync(baseUsername);
 
                 // Create new user from Google account
                 user = new User
                 {
                     Id = Guid.NewGuid(),
-                    Email = email,
+                    Email = normalizedEmail,
                     Username = uniqueUsername,
                     PasswordHash = string.Empty, // No password for Google auth users
                     Role = UserRole.User,
