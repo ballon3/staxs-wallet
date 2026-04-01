@@ -226,6 +226,7 @@
 **Ready for production use** with comprehensive admin functionality! 🎉
 
 ## Recently Completed ✅
+- ✅ **Vercel SPA Routing Fix (pending deploy)**: Added `apps/web/vercel.json` rewrite so direct visits to `/login`, `/dashboard`, etc. no longer 404 on refresh
 - ✅ **Inactive Account Auto-Freeze Backend**: Added hosted background monitor plus service logic to freeze non-admin users inactive beyond configured threshold and write audit entries
 - ✅ **Auto-Freeze Tests**: Added service tests covering freeze-on-inactivity and skip-on-recent-activity behavior
 - ✅ **Admin Features Complete**: Full admin functionality with top-up, ban/freeze/unfreeze users, proper authorization, and transaction blocking
