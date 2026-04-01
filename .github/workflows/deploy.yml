@@ -7,8 +7,8 @@ on:
     branches: [main]
 
 env:
-  NODE_VERSION: '20'
-  DOTNET_VERSION: '8.x'
+  NODE_VERSION: '24'
+  DOTNET_VERSION: '10.x'
 
 jobs:
   test-backend:
@@ -31,6 +31,13 @@ jobs:
       
     - name: Test
       run: dotnet test apps/api/ --no-build --verbosity normal
+      env:
+        # Test environment variables
+        ASPNETCORE_ENVIRONMENT: Testing
+        JWT_SECRET_KEY: "test-key-for-ci-pipeline-testing-not-for-production-use-minimum-32-characters"
+        JWT_ISSUER: "StaxsWallet"
+        JWT_AUDIENCE: "StaxsWalletUsers" 
+        JWT_EXPIRES_IN_MINUTES: "60"
 
   test-frontend:
     name: Test Frontend
@@ -58,7 +65,13 @@ jobs:
       run: npm run build
       working-directory: apps/web
       env:
-        VITE_API_BASE_URL: https://api.wallet.staxs.dev
+        VITE_API_BASE_URL: https://api.staxs.dev
+        VITE_FIREBASE_API_KEY: AIzaSyTest-Key-For-CI-Pipeline-Testing
+        VITE_FIREBASE_AUTH_DOMAIN: staxs-wallet.firebaseapp.com
+        VITE_FIREBASE_PROJECT_ID: staxs-wallet
+        VITE_FIREBASE_STORAGE_BUCKET: staxs-wallet.firebasestorage.app
+        VITE_FIREBASE_MESSAGING_SENDER_ID: "1021383633830"
+        VITE_FIREBASE_APP_ID: "1:1021383633830:web:test"
 
   deploy-frontend:
     name: Deploy Frontend to Vercel

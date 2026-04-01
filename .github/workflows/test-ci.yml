@@ -7,8 +7,8 @@ on:
     branches: [dev, main]
 
 env:
-  NODE_VERSION: '20'
-  DOTNET_VERSION: '8.x'
+  NODE_VERSION: '24'
+  DOTNET_VERSION: '10.x'
 
 jobs:
   test-backend:
@@ -31,6 +31,13 @@ jobs:
       
     - name: Test
       run: dotnet test apps/api/ --no-build --verbosity normal --filter "Admin"
+      env:
+        # Test environment variables
+        ASPNETCORE_ENVIRONMENT: Testing
+        JWT_SECRET_KEY: "test-key-for-ci-pipeline-testing-not-for-production-use-minimum-32-characters"
+        JWT_ISSUER: "StaxsWallet"
+        JWT_AUDIENCE: "StaxsWalletUsers"
+        JWT_EXPIRES_IN_MINUTES: "60"
 
   test-frontend:
     name: Test Frontend
