@@ -1,0 +1,99 @@
+using Microsoft.EntityFrameworkCore;
+using Staxs.Wallet.Application.DTOs.Dashboard;
+using Staxs.Wallet.Application.Services;
+using Staxs.Wallet.Domain.Enums;
+using Staxs.Wallet.Infrastructure.Data;
+
+namespace Staxs.Wallet.Infrastructure.Services;
+
+public class DashboardService : IDashboardService
+{
+    private readonly AppDbContext _context;
+
+    public DashboardService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<DashboardResponse> GetDashboardDataAsync(Guid userId)
+    {
+        // Get user wallet balances
+        var walletAccounts = await _context.WalletAccounts
+            .Where(wa => wa.UserId == userId)
+            .ToListAsync();
+
+        var balances = walletAccounts.Select(wa => new BalanceDto
+        {
+            Currency = wa.Currency.ToString(),
+            Balance = wa.Balance
+        }).ToList();
+
+        // Get current exchange rates (seeded for now)
+        var rates = new Dictionary<string, decimal>
+        {
+            { "BTC_USD", 70000.0m },
+            { "BTC_EUR", 64500.0m },
+            { "USD_EUR", 0.92m }
+        };
+
+        // Get price history (stub data for now)
+        var priceHistory = new List<PriceHistoryDto>
+        {
+            new() { Date = "2026-03-01", Usd = 68000.0m, Eur = 62500.0m },
+            new() { Date = "2026-03-02", Usd = 68250.0m, Eur = 62700.0m },
+            new() { Date = "2026-03-03", Usd = 69000.0m, Eur = 63400.0m },
+            new() { Date = "2026-03-04", Usd = 70000.0m, Eur = 64500.0m }
+        };
+
+        // Get recent transactions
+        var transactions = await _context.Transactions
+            .Where(t => t.FromUserId == userId || t.ToUserId == userId)
+            .OrderByDescending(t => t.CreatedAt)
+            .Take(10)
+            .Include(t => t.FromUser)
+            .Include(t => t.ToUser)
+            .ToListAsync();
+
+        var recentTransactions = transactions.Select(t =>
+        {
+            var isDebit = t.FromUserId == userId;
+            var counterpartyUserId = isDebit ? t.ToUserId : t.FromUserId;
+            var counterpartyUser = isDebit ? t.ToUser : t.FromUser;
+
+            return new RecentTransactionDto
+            {
+                Id = t.Id,
+                Type = t.Type.ToString().ToLower(),
+                Status = t.Status.ToString().ToLower(),
+                Currency = t.Currency.ToString(),
+                Amount = t.Amount,
+                Direction = isDebit ? "debit" : "credit",
+                Description = t.Description ?? GetDefaultDescription(t.Type),
+                CounterpartyUsername = counterpartyUser?.Username,
+                CreatedAt = t.CreatedAt
+            };
+        }).ToList();
+
+        return new DashboardResponse
+        {
+            Balances = balances,
+            Rates = rates,
+            PriceHistory = priceHistory,
+            RecentTransactions = recentTransactions
+        };
+    }
+
+    private static string GetDefaultDescription(TransactionType type)
+    {
+        return type switch
+        {
+            TransactionType.Transfer => "Transfer",
+            TransactionType.Conversion => "Currency conversion",
+            TransactionType.Topup => "Account top-up",
+            TransactionType.BountyFunding => "Bounty funding",
+            TransactionType.BountyPayout => "Bounty payout",
+            TransactionType.AdminAction => "Admin action",
+            _ => "Transaction"
+        };
+    }
+}
