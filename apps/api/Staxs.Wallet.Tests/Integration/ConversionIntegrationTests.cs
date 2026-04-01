@@ -15,6 +15,7 @@ using Xunit;
 
 namespace Staxs.Wallet.Tests.Integration;
 
+[Collection("IntegrationTests")]
 public class ConversionIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _factory;
