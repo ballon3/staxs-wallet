@@ -4,7 +4,7 @@ A modern React frontend for the Staxs Wallet application built with Vite, TypeSc
 
 ## Tech Stack
 
-- **React 18** - UI framework
+- **React 19** - UI framework
 - **TypeScript** - Type safety
 - **Vite** - Build tool and dev server
 - **Tailwind CSS** - Styling
@@ -32,9 +32,9 @@ A modern React frontend for the Staxs Wallet application built with Vite, TypeSc
 
 ### Prerequisites
 
-- **Node.js 18+** (for frontend)
+- **Node.js 24** (see `apps/web/.nvmrc`)
 - **npm or pnpm** (package manager)
-- **.NET 8 SDK** (for backend API)
+- **.NET 10 SDK** (for backend API)
 - **PostgreSQL** (for database)
 
 > **Note**: The frontend requires the backend API to be running for full functionality.
@@ -60,8 +60,8 @@ VITE_API_BASE_URL=http://localhost:5200
 
 1. **Start the backend API first**:
 ```bash
-# In apps/api/Staxs.Wallet.Api directory
-dotnet run
+# From the repo root
+make run-api
 ```
 The API will be available at http://localhost:5200
 
@@ -70,7 +70,7 @@ The API will be available at http://localhost:5200
 npm run dev
 ```
 
-The app will be available at http://localhost:5174 (or next available port)
+The app will be available at http://localhost:5173 (or next available port)
 
 ### Building
 

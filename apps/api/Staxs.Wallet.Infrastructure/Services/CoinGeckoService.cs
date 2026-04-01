@@ -17,9 +17,10 @@ public class CoinGeckoService : ICoinGeckoService
     private readonly string _apiKey;
     private readonly string _baseUrl = "https://api.coingecko.com/api/v3";
     
-    // Simple in-memory cache to avoid rate limits
-    private static Dictionary<string, decimal>? _cachedPrices;
-    private static DateTime _cacheExpiry = DateTime.MinValue;
+    // Simple in-memory cache to avoid rate limits.
+    // Instance-level to avoid cross-test contamination.
+    private Dictionary<string, decimal>? _cachedPrices;
+    private DateTime _cacheExpiry = DateTime.MinValue;
 
     public CoinGeckoService(
         HttpClient httpClient,
@@ -178,12 +179,16 @@ public class CoinGeckoService : ICoinGeckoService
     {
         try
         {
-            var rates = await GetExchangeRatesAsync();
-            if (!rates.Any())
+            // Use simple/price (BTC->fiat) as our source of truth.
+            var prices = await GetCurrentPricesAsync(new[] { "usd", "eur" });
+            if (!prices.TryGetValue("USD", out var btcUsd) || !prices.TryGetValue("EUR", out var btcEur))
             {
-                _logger.LogWarning("No exchange rates received from CoinGecko");
+                _logger.LogWarning("CoinGecko response missing required prices");
                 return;
             }
+
+            // USD->EUR derived from BTC prices: (BTC_EUR / BTC_USD)
+            var usdEur = btcEur / btcUsd;
 
             var now = DateTime.UtcNow;
             var validUntil = now.AddHours(1); // Rates valid for 1 hour
@@ -201,47 +206,38 @@ public class CoinGeckoService : ICoinGeckoService
             // Create new rates
             var newRates = new List<ExchangeRate>();
 
-            if (rates.TryGetValue("BTC_USD", out var btcUsd))
+            newRates.Add(new ExchangeRate
             {
-                newRates.Add(new ExchangeRate
-                {
-                    Id = Guid.NewGuid(),
-                    FromCurrency = Currency.BTC,
-                    ToCurrency = Currency.USD,
-                    Rate = btcUsd,
-                    CreatedAt = now,
-                    ValidUntil = validUntil,
-                    IsActive = true
-                });
-            }
+                Id = Guid.NewGuid(),
+                FromCurrency = Currency.BTC,
+                ToCurrency = Currency.USD,
+                Rate = btcUsd,
+                CreatedAt = now,
+                ValidUntil = validUntil,
+                IsActive = true
+            });
 
-            if (rates.TryGetValue("BTC_EUR", out var btcEur))
+            newRates.Add(new ExchangeRate
             {
-                newRates.Add(new ExchangeRate
-                {
-                    Id = Guid.NewGuid(),
-                    FromCurrency = Currency.BTC,
-                    ToCurrency = Currency.EUR,
-                    Rate = btcEur,
-                    CreatedAt = now,
-                    ValidUntil = validUntil,
-                    IsActive = true
-                });
-            }
+                Id = Guid.NewGuid(),
+                FromCurrency = Currency.BTC,
+                ToCurrency = Currency.EUR,
+                Rate = btcEur,
+                CreatedAt = now,
+                ValidUntil = validUntil,
+                IsActive = true
+            });
 
-            if (rates.TryGetValue("USD_EUR", out var usdEur))
+            newRates.Add(new ExchangeRate
             {
-                newRates.Add(new ExchangeRate
-                {
-                    Id = Guid.NewGuid(),
-                    FromCurrency = Currency.USD,
-                    ToCurrency = Currency.EUR,
-                    Rate = usdEur,
-                    CreatedAt = now,
-                    ValidUntil = validUntil,
-                    IsActive = true
-                });
-            }
+                Id = Guid.NewGuid(),
+                FromCurrency = Currency.USD,
+                ToCurrency = Currency.EUR,
+                Rate = usdEur,
+                CreatedAt = now,
+                ValidUntil = validUntil,
+                IsActive = true
+            });
 
             _context.ExchangeRates.AddRange(newRates);
             await _context.SaveChangesAsync();

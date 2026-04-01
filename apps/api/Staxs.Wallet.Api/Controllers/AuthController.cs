@@ -40,8 +40,15 @@ public class AuthController : ControllerBase
             throw new ValidationException(validationResult.Errors);
         }
 
-        var response = await _authService.RegisterAsync(request);
-        return Ok(response);
+        try
+        {
+            var response = await _authService.RegisterAsync(request);
+            return Ok(response);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPost("login")]
@@ -53,8 +60,19 @@ public class AuthController : ControllerBase
             throw new ValidationException(validationResult.Errors);
         }
 
-        var response = await _authService.LoginAsync(request);
-        return Ok(response);
+        try
+        {
+            var response = await _authService.LoginAsync(request);
+            return Ok(response);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPost("google")]

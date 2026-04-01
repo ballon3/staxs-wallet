@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using FluentValidation;
 using Staxs.Wallet.Application.DTOs.Common;
@@ -40,7 +41,7 @@ public class GlobalExceptionHandlerMiddleware
                 validationEx.Errors.GroupBy(e => e.PropertyName)
                     .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray())),
 
-            UnauthorizedAccessException => ErrorResponse.Unauthorized(),
+            UnauthorizedAccessException unauthorizedEx => ErrorResponse.Unauthorized(unauthorizedEx.Message),
             
             InvalidOperationException invalidOpEx when invalidOpEx.Message.Contains("not found") => 
                 ErrorResponse.NotFound(invalidOpEx.Message),
@@ -63,10 +64,11 @@ public class GlobalExceptionHandlerMiddleware
 
         context.Response.StatusCode = response.StatusCode;
 
-        var jsonResponse = JsonSerializer.Serialize(response, new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        });
+         var jsonResponse = JsonSerializer.Serialize(response, new JsonSerializerOptions
+         {
+             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+         });
 
         await context.Response.WriteAsync(jsonResponse);
     }

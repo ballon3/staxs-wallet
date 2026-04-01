@@ -9,6 +9,12 @@ Modern web wallet for BTC/USD/EUR balances with Google authentication, live pric
 | Production  | https://wallet.staxs.dev | https://api.staxs.dev |
 | Development | https://dev.staxs.dev *(DNS pending)* | https://api.staxs.dev |
 
+## Live Demo
+
+- Frontend: https://wallet.staxs.dev
+- API health: https://api.staxs.dev/health
+- API Swagger: https://api.staxs.dev/swagger
+
 ## Process Checklist
 
 ### Required Features
@@ -38,12 +44,59 @@ Modern web wallet for BTC/USD/EUR balances with Google authentication, live pric
 
 ## Development Setup
 
-1. Install prerequisites: Node 20+, .NET 10, Docker
-2. Run `make install-dev` – restores .NET projects and installs frontend deps
-3. Start services:
-   - `make run-api`
-   - `make run-web`
-4. Visit `http://localhost:5173`
+### Prerequisites
+
+- Node.js `24` (see `.nvmrc`)
+- .NET SDK `10.x`
+- Docker (recommended for local Postgres)
+
+### 1. Install Dependencies
+
+```bash
+make install-dev
+```
+
+### 2. Start a Local Postgres (Docker)
+
+```bash
+docker run --name staxs-postgres \
+  -e POSTGRES_DB=staxs_wallet_dev \
+  -e POSTGRES_USER=staxs_user \
+  -e POSTGRES_PASSWORD=testpass \
+  -p 5432:5432 \
+  -d postgres:15
+```
+
+### 3. Configure API Environment
+
+Create `apps/api/Staxs.Wallet.Api/.env` from the template:
+
+```bash
+cp apps/api/Staxs.Wallet.Api/.env.example apps/api/Staxs.Wallet.Api/.env
+```
+
+At minimum, set `JWT_SECRET_KEY` to a long random string (32+ chars).
+
+### 4. Configure Web Environment
+
+Create `apps/web/.env` from the template:
+
+```bash
+cp apps/web/.env.example apps/web/.env
+```
+
+For local dev, ensure `VITE_API_BASE_URL=http://localhost:5200`. Firebase values are required for Google sign-in.
+
+### 5. Run Locally
+
+```bash
+make run-api
+make run-web
+```
+
+- Web: http://localhost:5173
+- API health: http://localhost:5200/health
+- API Swagger: http://localhost:5200/swagger
 
 ### Useful Commands
 
@@ -58,8 +111,18 @@ make docker-test      # Build + run container, hit /health
 ## Testing & CI
 
 - `dotnet test apps/api/`
-- `npm run test` (if/when added to web)
+- `npm run type-check` (in `apps/web`)
+- `npm run build` (in `apps/web`)
 - GitHub Actions pipeline builds/tests both backend and frontend.
+
+## Test Accounts
+
+Seeded on first run of the API:
+
+- Admin: `admin@staxs.dev` / `Admin123!`
+- Users: `ryan@example.com` / `Password123!`
+- Users: `miles@example.com` / `Password123!`
+- Users: `alex@example.com` / `Password123!`
 
 ## Documentation
 
