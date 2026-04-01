@@ -212,7 +212,7 @@ export default function SendMoneyForm({ onSuccess, onCancel }: SendMoneyFormProp
               variant="outline"
               onClick={onCancel}
               disabled={isSubmitting}
-              className="flex-1"
+              className={`flex-1 ${theme === 'dark' ? 'border-neutral-700 bg-neutral-900/60 text-gray-200 hover:bg-neutral-800/70' : ''}`}
             >
               Cancel
             </Button>

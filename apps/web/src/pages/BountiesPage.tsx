@@ -9,7 +9,16 @@ export default function BountiesPage() {
   const { theme } = useTheme();
 
   return (
-    <div className="min-h-screen dotted-bg">
+    <div
+      className="min-h-screen"
+      style={{
+        backgroundColor: theme === 'dark' ? '#1f1f1f' : '#fafafa',
+        backgroundImage: theme === 'dark'
+          ? 'radial-gradient(circle, #374151 1.2px, transparent 1.2px)'
+          : 'radial-gradient(circle, #d1d5db 1.2px, transparent 1.2px)',
+        backgroundSize: '20px 20px'
+      }}
+    >
       {/* Navigation */}
       <div className="absolute top-4 left-4 z-10">
         <Button

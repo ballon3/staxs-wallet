@@ -247,10 +247,16 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
               placeholder={`0.00${watchedFromCurrency ? ` ${watchedFromCurrency}` : ''}`}
               disabled={isSubmitting}
               {...register('amount', { valueAsNumber: true })}
-              className="pr-16"
+              className={`pr-16 ${
+                theme === 'dark'
+                  ? 'bg-neutral-800/60 border-neutral-700 text-white placeholder-gray-400'
+                  : 'bg-white border-gray-300'
+              }`}
             />
             {watchedFromCurrency && (
-              <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
+              <div className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium ${
+                theme === 'dark' ? 'text-gray-300' : 'text-gray-500'
+              }`}>
                 {watchedFromCurrency}
               </div>
             )}
@@ -272,23 +278,33 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
 
         {/* Exchange Rate & Preview */}
         {currentRate && watchedFromCurrency && watchedToCurrency && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="text-sm text-blue-800 mb-3">
+          <div className={`border rounded-lg p-4 ${
+            theme === 'dark'
+              ? 'bg-neutral-800/60 border-neutral-700'
+              : 'bg-blue-50 border-blue-200'
+          }`}>
+            <div className={`text-sm mb-3 ${theme === 'dark' ? 'text-gray-200' : 'text-blue-800'}`}>
               <strong>Exchange Rate:</strong> 1 {watchedFromCurrency} = {currentRate.toLocaleString()} {watchedToCurrency}
             </div>
             {estimatedAmount !== null && watchedAmount && watchedAmount > 0 && (
-              <div className="border-t border-blue-200 pt-3">
+              <div className={`pt-3 border-t ${theme === 'dark' ? 'border-neutral-700' : 'border-blue-200'}`}>
                 <div className="text-center">
-                  <div className="flex items-center justify-center space-x-3 text-sm text-blue-800 mb-2">
-                    <span className="font-medium bg-white px-2 py-1 rounded">
+                  <div className={`flex items-center justify-center space-x-3 text-sm mb-2 ${
+                    theme === 'dark' ? 'text-gray-200' : 'text-blue-800'
+                  }`}>
+                    <span className={`font-medium px-2 py-1 rounded ${
+                      theme === 'dark' ? 'bg-neutral-900/95' : 'bg-white'
+                    }`}>
                       {formatCurrency(watchedAmount, watchedFromCurrency)}
                     </span>
-                    <ArrowRight className="h-4 w-4 text-blue-600" />
-                    <span className="font-semibold bg-blue-100 px-2 py-1 rounded text-blue-900">
+                    <ArrowRight className={`h-4 w-4 ${theme === 'dark' ? 'text-gray-300' : 'text-blue-600'}`} />
+                    <span className={`font-semibold px-2 py-1 rounded ${
+                      theme === 'dark' ? 'bg-neutral-800 text-white' : 'bg-blue-100 text-blue-900'
+                    }`}>
                       {formatCurrency(estimatedAmount, watchedToCurrency)}
                     </span>
                   </div>
-                  <div className="text-xs text-blue-600">
+                  <div className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-blue-600'}`}>
                     Conversion Preview
                   </div>
                 </div>
@@ -299,7 +315,9 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
 
         {/* Error Message */}
         {submitError && (
-          <div className="text-red-500 text-sm p-3 bg-red-50 rounded-md">
+          <div className={`text-red-500 text-sm p-3 rounded-md ${
+            theme === 'dark' ? 'bg-neutral-800/60 border border-neutral-700' : 'bg-red-50'
+          }`}>
             {submitError}
           </div>
         )}
@@ -312,7 +330,7 @@ export default function ConversionForm({ onSuccess, onCancel }: ConversionFormPr
               variant="outline"
               onClick={onCancel}
               disabled={isSubmitting}
-              className="flex-1"
+              className={`flex-1 ${theme === 'dark' ? 'border-neutral-700 bg-neutral-900/60 text-gray-200 hover:bg-neutral-800/70' : ''}`}
             >
               Cancel
             </Button>
