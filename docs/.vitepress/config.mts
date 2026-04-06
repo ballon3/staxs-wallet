@@ -58,6 +58,7 @@ export default defineConfig({
         text: 'Backend',
         items: [
           { text: 'Overview', link: '/backend/' },
+          { text: 'Architecture', link: '/backend/architecture' },
           { text: 'Archive', link: '/archive/index' },
         ],
       },
