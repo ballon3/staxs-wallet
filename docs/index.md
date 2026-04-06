@@ -20,7 +20,5 @@ Pick your path:
 
 ## Backend
 
-- Backend overview: [`/backend/`](./backend/README.md)
+- Backend overview: [`/backend`](./backend)
 - Backend architecture: [`/backend/architecture`](./backend/architecture.md)
-
-Archive (older notes): [`/archive/`](./archive/index.md)
