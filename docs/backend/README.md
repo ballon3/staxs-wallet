@@ -1,240 +1,205 @@
-# Staxs Wallet Backend Documentation
+# Staxs Wallet Backend
 
-*Comprehensive documentation for developers, architects, and stakeholders*
+*A production-ready multi-currency digital wallet API*
 
-## Documentation Overview
+## What's Built
 
-This folder contains detailed documentation for the Staxs Wallet backend system, organized by audience and use case.
+Staxs Wallet provides a complete backend API for managing Bitcoin (BTC), US Dollars (USD), and Euros (EUR) across user accounts and collaborative workspaces.
 
-### 📋 Documentation Structure
+### Core Features
+- **Multi-Currency Wallets** - Automatic BTC/USD/EUR account creation
+- **Secure Authentication** - JWT tokens + Google OAuth integration  
+- **Peer-to-Peer Transfers** - Send money between users
+- **Currency Conversion** - Real-time exchange with live market rates
+- **Administrative Controls** - User management, account freezing, fund top-ups
+- **Workspace Collaboration** - Team bounties and shared treasury management
 
-| Document | Audience | Purpose |
-|----------|----------|---------|
-| **[System Overview](./system-overview.md)** | 👥 **All Stakeholders** | High-level system understanding, business flows |
-| **[Architecture Guide](./architecture-overview.md)** | 🏗️ **Architects & Senior Devs** | Technical deep-dive, design patterns |
-| **[Maintenance Guide](./maintenance-guide.md)** | 🔧 **DevOps & Developers** | Day-to-day operations, troubleshooting |
-| **[Original Architecture](./architecture.md)** | 📚 **Reference** | Legacy documentation |
-| **[System Tour](./tour.md)** | 🎯 **New Developers** | Getting started guide |
+### Security & Compliance
+- **Production Authentication** - BCrypt password hashing, JWT tokens
+- **Role-based Authorization** - Admin and user permission levels
+- **Account Security** - Freeze, ban, and audit capabilities
+- **Transaction Integrity** - ACID-compliant financial operations
+- **Comprehensive Audit Trail** - Complete logging of all financial actions
 
----
-
-## Quick Start Guide
-
-### For New Developers
-1. 📖 Start with **[System Overview](./system-overview.md)** for business context
-2. 🎯 Follow **[System Tour](./tour.md)** for hands-on introduction  
-3. 🏗️ Read **[Architecture Guide](./architecture-overview.md)** for technical depth
-4. 🔧 Reference **[Maintenance Guide](./maintenance-guide.md)** for operations
-
-### For Architects & Design Engineers
-1. 🏗️ **[Architecture Guide](./architecture-overview.md)** - Core architectural patterns
-2. 📋 **[System Overview](./system-overview.md)** - Business requirements and flows
-3. 🔧 **[Maintenance Guide](./maintenance-guide.md)** - Operational considerations
-
-### For DevOps & Operations Teams
-1. 🔧 **[Maintenance Guide](./maintenance-guide.md)** - Primary operational reference
-2. 📋 **[System Overview](./system-overview.md)** - Deployment architecture
-3. 🏗️ **[Architecture Guide](./architecture-overview.md)** - External dependencies
-
-### For Product Managers & Stakeholders  
-1. 📋 **[System Overview](./system-overview.md)** - Business capabilities and user flows
-2. 🏗️ **[Architecture Guide](./architecture-overview.md)** - Technical capabilities and limitations
+### Live Integrations
+- **CoinGecko API** - Real-time Bitcoin prices and exchange rates
+- **Google OAuth** - Third-party authentication via Firebase
+- **PostgreSQL Database** - Production-grade data persistence
+- **Railway Deployment** - Cloud hosting with auto-scaling
 
 ---
 
-## Architecture Summary
+## API Capabilities
 
-### 🏗️ **Clean Architecture Implementation**
-- **4-Layer Design**: API → Application → Infrastructure → Domain
-- **Dependency Inversion**: Business logic independent of frameworks
-- **Testability**: 172 comprehensive tests covering all layers
-
-### 💰 **Multi-Currency Digital Wallet**
-- **Supported Currencies**: Bitcoin (BTC), US Dollars (USD), Euros (EUR)
-- **Account Structure**: One wallet account per currency per user  
-- **Transaction Types**: Transfers, conversions, bounty payments, admin actions
-
-### 🔐 **Enterprise Security**
-- **Authentication**: JWT tokens + Google OAuth integration
-- **Authorization**: Role-based access (Admin/User) with granular permissions
-- **Account Management**: Freeze, ban, and audit capabilities
-- **Audit Trail**: Comprehensive logging of all financial operations
-
-### 🌐 **External Integrations**
-- **CoinGecko API**: Real-time cryptocurrency prices and exchange rates
-- **Google OAuth**: Third-party authentication via Firebase
-- **PostgreSQL**: Production-grade database with ACID compliance
-- **Railway Platform**: Cloud deployment with auto-scaling
-
-### 📊 **Production Ready**
-- **Testing**: 172 automated tests with comprehensive coverage
-- **Monitoring**: Health checks, performance metrics, error tracking  
-- **Deployment**: CI/CD pipeline with Railway (backend) + Vercel (frontend)
-- **Documentation**: Complete API documentation via Swagger
-
----
-
-## Key Features
-
-### 💸 **Payment Operations**
+### Authentication & Users
 ```
-✅ Peer-to-peer money transfers
-✅ Real-time currency conversion  
-✅ Transaction history and tracking
-✅ Balance management across currencies
-✅ Exchange rate monitoring
+POST /api/auth/register     → Create user account with automatic wallet setup
+POST /api/auth/login        → Email/password authentication  
+POST /api/auth/google       → Google OAuth sign-in
+GET  /api/auth/me          → User profile information
 ```
 
-### 👥 **User Management**
+### Wallet Operations
 ```
-✅ Email and Google OAuth registration
-✅ JWT-based authentication
-✅ Role-based authorization
-✅ Account freezing and banning
-✅ User search and discovery
+GET  /api/dashboard         → Account balances, rates, recent transactions
+GET  /api/users/search      → Find users for money transfers
 ```
 
-### 🏢 **Workspace Collaboration**
+### Payments & Transfers
 ```
-✅ Multi-user workspace creation
-✅ Bounty system for task rewards
-✅ Collaborative fund management
-✅ Team member role assignment
+POST /api/payments/send     → Send money to other users
+GET  /api/payments/history  → Complete transaction history
+POST /api/conversions       → Convert between BTC/USD/EUR
+GET  /api/conversions/rate  → Current exchange rates
 ```
 
-### 🛡️ **Administrative Controls**
+### Market Data
 ```
-✅ User account management
-✅ Balance top-up capabilities
-✅ Account status controls
-✅ Comprehensive audit logging
-✅ System monitoring and health checks
+GET  /api/prices/current    → Live Bitcoin prices in USD/EUR
+GET  /api/prices/history    → Historical price data for charts
+```
+
+### Administration (Admin Only)
+```
+POST /api/admin/topups            → Add funds to user accounts
+POST /api/admin/users/{id}/freeze → Freeze user transactions
+POST /api/admin/users/{id}/ban    → Ban user access
+GET  /api/admin/users            → User management interface
 ```
 
 ---
 
-## Technology Stack
+## Technical Architecture
 
-### Backend Framework
+### Clean Architecture Design
+```
+API Layer (Controllers & Middleware)
+    ↓
+Application Layer (Business Logic Interfaces)
+    ↓  
+Infrastructure Layer (Database & External Services)
+    ↓
+Domain Layer (Core Business Entities)
+```
+
+### Technology Stack
 - **ASP.NET Core 10.0** - Modern web API framework
-- **C# .NET** - Primary programming language
-- **Entity Framework Core** - Object-relational mapping
-- **PostgreSQL** - Primary data storage
-- **xUnit + FluentAssertions** - Testing framework
+- **Entity Framework Core** - Database ORM with PostgreSQL
+- **JWT Authentication** - Stateless token-based security
+- **Google.Apis.Auth** - Secure OAuth token validation
+- **FluentValidation** - Comprehensive input validation
+- **xUnit Testing** - 172 automated tests covering all functionality
 
-### External Services
-- **CoinGecko API** - Cryptocurrency market data
-- **Google OAuth** - Third-party authentication
-- **Railway** - Cloud hosting and deployment
-- **JWT** - Stateless authentication tokens
-
-### Development Tools
-- **Docker** - Containerization for deployment
-- **Swagger/OpenAPI** - API documentation
-- **GitHub Actions** - CI/CD pipeline
-- **FluentValidation** - Input validation framework
+### Production Infrastructure
+- **Railway Cloud Platform** - Auto-scaling backend deployment
+- **PostgreSQL Database** - Managed database with automated backups
+- **Docker Containers** - Consistent deployment environments
+- **GitHub Actions CI/CD** - Automated testing and deployment
+- **Health Monitoring** - Application and database health checks
 
 ---
 
-## Development Standards
+## Data Model
 
-### Code Quality
-- ✅ **Clean Architecture** patterns enforced
-- ✅ **SOLID Principles** throughout codebase  
-- ✅ **Dependency Injection** for all services
-- ✅ **Comprehensive Testing** with 172 tests
-- ✅ **Input Validation** with FluentValidation
+### Multi-Currency Account Structure
+```
+User Account
+├── Bitcoin (BTC) Wallet
+├── US Dollar (USD) Wallet  
+└── Euro (EUR) Wallet
+```
 
-### Security Standards
-- ✅ **JWT Authentication** with secure key management
-- ✅ **BCrypt Password Hashing** for user credentials
-- ✅ **OAuth Integration** with proper token validation
-- ✅ **SQL Injection Prevention** via Entity Framework
-- ✅ **HTTPS Enforcement** across all endpoints
+### Transaction Types
+- **Transfer** - Peer-to-peer money transfers
+- **Conversion** - Currency exchange operations
+- **BountyFunding** - Workspace bounty creation payments
+- **BountyRelease** - Task completion payouts  
+- **AdminCredit** - Administrative fund additions
 
-### Performance Standards
-- ✅ **Sub-500ms API Response Times** for most endpoints
-- ✅ **Database Query Optimization** with strategic indexing
-- ✅ **Caching Strategies** for external API calls
-- ✅ **Connection Pooling** for database efficiency
-- ✅ **Background Processing** for non-critical operations
-
----
-
-## Monitoring & Observability
-
-### Application Metrics
-- 📊 **API Performance**: Response times, error rates, throughput
-- 📊 **Database Health**: Query performance, connection pool status
-- 📊 **External APIs**: CoinGecko response times, rate limiting
-- 📊 **User Activity**: Registration rates, transaction volumes
-
-### Business Metrics  
-- 💰 **Financial Operations**: Transaction volumes, conversion rates
-- 👥 **User Engagement**: Active users, session duration
-- 🏢 **Workspace Activity**: Bounty creation, team collaboration
-- 🔒 **Security Events**: Failed logins, admin actions
-
-### Infrastructure Metrics
-- 🖥️ **System Resources**: CPU, memory, disk usage
-- 🌐 **Network Health**: Latency, bandwidth utilization
-- 🗄️ **Database Performance**: Query execution times, index usage
-- 📡 **External Dependencies**: API availability, response times
+### Security States
+- **Active** - Full account access and operations
+- **Frozen** - Can receive funds but cannot send
+- **Banned** - Complete account access restriction
 
 ---
 
-## Support & Maintenance
+## Development & Testing
 
-### Regular Maintenance Tasks
-- 🔄 **Security Updates**: Monthly dependency updates
-- 🔄 **Database Maintenance**: Weekly performance optimization
-- 🔄 **Log Rotation**: Daily log cleanup and archiving
-- 🔄 **Backup Verification**: Weekly backup integrity checks
+### Test Coverage
+- **172 Comprehensive Tests** covering all major functionality
+- **Unit Tests** - Service logic and business rules
+- **Integration Tests** - Database operations and API flows
+- **Controller Tests** - HTTP endpoint validation
+- **Security Tests** - Authentication and authorization
 
-### Monitoring & Alerts
-- 🚨 **Critical Alerts**: Database failures, payment errors
-- ⚠️ **Warning Alerts**: High error rates, performance degradation
-- 📈 **Trending Alerts**: Resource utilization, user growth patterns
-- 🔔 **Informational**: Deployment status, scheduled maintenance
+### Code Quality Standards
+- **Clean Architecture** patterns throughout
+- **SOLID Principles** implementation
+- **Dependency Injection** for all services
+- **Input Validation** with FluentValidation
+- **Error Handling** with structured responses
 
-### Troubleshooting Resources
-- 🛠️ **Runbooks**: Step-by-step problem resolution guides
-- 📋 **Checklists**: Pre/post deployment verification steps
-- 🔍 **Debug Commands**: Common diagnostic and testing commands
-- 📞 **Escalation Procedures**: When and how to escalate issues
-
----
-
-## Contributing
-
-### Documentation Updates
-When updating the backend system, please ensure:
-
-1. **Update Relevant Documentation** - Modify the appropriate guides in this folder
-2. **Review Cross-Dependencies** - Check if changes affect multiple documents
-3. **Validate Examples** - Ensure code examples remain accurate and functional
-4. **Update Version Information** - Reflect any technology or framework updates
-
-### Documentation Standards
-- ✅ **Clear Audience Targeting** - Specify who should read each document
-- ✅ **Practical Examples** - Include relevant code samples and configurations
-- ✅ **Visual Diagrams** - Use Mermaid diagrams for complex relationships
-- ✅ **Current Information** - Keep all technical details up to date
+### Development Workflow
+```
+Feature Development → Pull Request → Automated Tests → Code Review → Merge → Auto-Deploy
+```
 
 ---
 
-## Related Documentation
+## Getting Started
 
 ### API Documentation
-- 🌐 **Swagger UI**: Available at `/swagger` when running the backend
-- 📝 **API Contracts**: See `/docs/api/contracts.md` for endpoint specifications
+- **Swagger UI** - Available at `/swagger` when running the API
+- **Live API** - Production documentation at `https://api.wallet.staxs.dev/swagger`
 
-### Frontend Documentation  
-- ⚛️ **React Frontend**: Documentation in `/docs/frontend/` (if available)
-- 🔗 **Integration Guide**: How frontend consumes these backend APIs
+### Authentication
+All endpoints (except registration/login) require JWT authentication:
+```bash
+Authorization: Bearer <your-jwt-token>
+```
 
-### Deployment Documentation
-- 🚀 **Railway Setup**: Cloud deployment configuration and procedures
-- 🏗️ **Infrastructure**: Database setup, environment configuration
+### Example Usage
+```bash
+# Register new user
+curl -X POST https://api.wallet.staxs.dev/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","username":"user","password":"SecurePass123!"}'
 
-This documentation is designed to grow with the system. As new features are added or architecture evolves, please update the relevant guides to maintain accuracy and usefulness.
+# Get dashboard data
+curl -X GET https://api.wallet.staxs.dev/api/dashboard \
+  -H "Authorization: Bearer <jwt-token>"
+
+# Send money
+curl -X POST https://api.wallet.staxs.dev/api/payments/send \
+  -H "Authorization: Bearer <jwt-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"recipientUserId":"uuid","currency":"USD","amount":50.0,"description":"Payment"}'
+```
+
+---
+
+## Production Status
+
+### Fully Operational
+- Complete user registration and authentication system
+- Multi-currency wallet management (BTC/USD/EUR)
+- Peer-to-peer money transfers with transaction history
+- Real-time currency conversion with live market rates
+- Administrative user management and security controls
+- Comprehensive audit logging and compliance features
+
+### Enterprise Security
+- Production-grade authentication and authorization
+- Encrypted password storage and secure token handling
+- Account freeze/ban capabilities for security management
+- Complete transaction audit trails for compliance
+- HTTPS enforcement and secure API communication
+
+### Monitoring & Reliability
+- Application health checks and monitoring
+- Database performance optimization
+- External API integration with fallback systems
+- Automated deployment with zero-downtime updates
+- Comprehensive error logging and alerting
+
+The Staxs Wallet backend is a production-ready system powering secure multi-currency digital wallet operations with enterprise-grade security and reliability.

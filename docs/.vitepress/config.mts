@@ -20,7 +20,7 @@ export default defineConfig({
       { text: 'User Guide', link: '/user/getting-started' },
       { text: 'Developer', link: '/dev/quickstart' },
       { text: 'API', link: '/api/contracts' },
-      { text: 'Reference', link: '/backend/architecture' },
+      { text: 'Backend', link: '/backend' },
     ],
 
     sidebar: [
@@ -55,11 +55,10 @@ export default defineConfig({
         items: [{ text: 'Contracts', link: '/api/contracts' }],
       },
       {
-        text: 'Reference',
+        text: 'Backend',
         items: [
-          { text: 'Backend Architecture', link: '/backend/architecture' },
-          { text: 'Backend Tour', link: '/backend/tour' },
-          { text: 'Archive', link: '/archive/index' },
+          { text: 'Overview', link: '/backend' },
+          { text: 'Architecture', link: '/backend/architecture' },
         ],
       },
     ],
