@@ -6,7 +6,7 @@
 
 Staxs Wallet provides a complete backend API for managing Bitcoin (BTC), US Dollars (USD), and Euros (EUR) across user accounts and collaborative workspaces.
 
-### 🏦 **Core Features**
+### Core Features
 - **Multi-Currency Wallets** - Automatic BTC/USD/EUR account creation
 - **Secure Authentication** - JWT tokens + Google OAuth integration  
 - **Peer-to-Peer Transfers** - Send money between users
@@ -14,14 +14,14 @@ Staxs Wallet provides a complete backend API for managing Bitcoin (BTC), US Doll
 - **Administrative Controls** - User management, account freezing, fund top-ups
 - **Workspace Collaboration** - Team bounties and shared treasury management
 
-### 🔐 **Security & Compliance**
+### Security & Compliance
 - **Production Authentication** - BCrypt password hashing, JWT tokens
 - **Role-based Authorization** - Admin and user permission levels
 - **Account Security** - Freeze, ban, and audit capabilities
 - **Transaction Integrity** - ACID-compliant financial operations
 - **Comprehensive Audit Trail** - Complete logging of all financial actions
 
-### 🌐 **Live Integrations**
+### Live Integrations
 - **CoinGecko API** - Real-time Bitcoin prices and exchange rates
 - **Google OAuth** - Third-party authentication via Firebase
 - **PostgreSQL Database** - Production-grade data persistence
@@ -180,7 +180,7 @@ curl -X POST https://api.wallet.staxs.dev/api/payments/send \
 
 ## Production Status
 
-### ✅ **Fully Operational**
+### ✅ Fully Operational
 - Complete user registration and authentication system
 - Multi-currency wallet management (BTC/USD/EUR)
 - Peer-to-peer money transfers with transaction history
@@ -188,14 +188,14 @@ curl -X POST https://api.wallet.staxs.dev/api/payments/send \
 - Administrative user management and security controls
 - Comprehensive audit logging and compliance features
 
-### 🔒 **Enterprise Security**
+### 🔒 Enterprise Security
 - Production-grade authentication and authorization
 - Encrypted password storage and secure token handling
 - Account freeze/ban capabilities for security management
 - Complete transaction audit trails for compliance
 - HTTPS enforcement and secure API communication
 
-### 📊 **Monitoring & Reliability**
+### 📊 Monitoring & Reliability
 - Application health checks and monitoring
 - Database performance optimization
 - External API integration with fallback systems
