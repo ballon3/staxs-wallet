@@ -18,9 +18,7 @@ Pick your path:
 - Deploy overview: [`/infra/deployment`](./infra/deployment.md)
 - API reference: [`/api/contracts`](./api/contracts.md)
 
-## Reference
+## Backend
 
+- Backend overview: [`/backend`](./backend)
 - Backend architecture: [`/backend/architecture`](./backend/architecture.md)
-- Backend tour (learning): [`/backend/tour`](./backend/tour.md)
-
-Archive (older notes): [`/archive/`](./archive/index.md)
