@@ -1,155 +1,145 @@
 # Backend Architecture
 
-The Staxs Wallet backend follows Clean Architecture principles with a four-layer design that ensures maintainability, testability, and clear separation of concerns.
+The Staxs Wallet backend is built with ASP.NET Core and follows a clean architecture pattern. The system handles multi-currency wallets with real financial transaction logic.
 
-## Architecture Overview
+## Core System Design
+
+The backend uses a **ledger-based approach** where every balance change creates a transaction record. This means your wallet balance isn't stored as a single number - instead, it's calculated from all the transactions affecting your account. This provides an audit trail and ensures data integrity.
 
 ```
-┌─────────────────────────────────────────┐
-│           API Layer                     │
-│     Controllers & Middleware            │
-└─────────────────┬───────────────────────┘
-                  │
-┌─────────────────▼───────────────────────┐
-│        Application Layer                │
-│    Service Interfaces & DTOs            │
-└─────────────────┬───────────────────────┘
-                  │
-┌─────────────────▼───────────────────────┐
-│      Infrastructure Layer              │
-│  Database Access & External APIs       │
-└─────────────────┬───────────────────────┘
-                  │
-┌─────────────────▼───────────────────────┐
-│         Domain Layer                    │
-│    Core Business Entities & Rules      │
-└─────────────────────────────────────────┘
+User Account Creation → Auto-creates BTC, USD, EUR wallet accounts
+Money Transfer → Creates debit transaction for sender + credit transaction for recipient  
+Currency Conversion → Creates linked transactions showing the exchange
+Admin Top-up → Creates credit transaction with admin audit record
 ```
 
-## Layer Responsibilities
+## Project Structure
 
-### API Layer
-- **HTTP Controllers** - Handle requests and responses
-- **Middleware** - Authentication, error handling, CORS
-- **Configuration** - Dependency injection, database setup
-- **Validation** - Input validation with FluentValidation
+The C# solution has four projects that enforce separation of concerns:
 
-### Application Layer  
-- **Service Interfaces** - Define business capabilities
-- **DTOs** - Data transfer objects for API contracts
-- **Use Cases** - Application-specific business logic
+### `Staxs.Wallet.Api`
+This is the ASP.NET Core web application that handles HTTP requests. It contains:
+- **Controllers** that define API endpoints 
+- **Middleware** for authentication, error handling, and CORS
+- **Program.cs** that configures the entire application
+- **Entity Framework migrations** for database schema changes
 
-### Infrastructure Layer
-- **Concrete Services** - Implement application interfaces
-- **Database Access** - Entity Framework Core with PostgreSQL
-- **External APIs** - CoinGecko integration, Google OAuth
-- **Background Services** - Automated monitoring and data sync
+### `Staxs.Wallet.Application` 
+Defines interfaces and contracts for the business logic:
+- **Service interfaces** like `IAuthService`, `IPaymentService`
+- **DTOs** (data transfer objects) for API requests/responses
+- **Validators** using FluentValidation for input checking
 
-### Domain Layer
-- **Entities** - Core business objects (User, WalletAccount, Transaction)
-- **Enums** - Type-safe constants (Currency, TransactionType, UserRole)
-- **Business Rules** - Domain logic and constraints
+### `Staxs.Wallet.Infrastructure`
+Implements the actual business logic and external integrations:
+- **Concrete services** that implement the application interfaces
+- **Database access** using Entity Framework Core
+- **External API integrations** (CoinGecko, Google OAuth)
+- **Background services** for automated tasks
 
-## Core Services
+### `Staxs.Wallet.Domain`
+Contains the core business entities and rules:
+- **Entity classes** like `User`, `WalletAccount`, `Transaction`
+- **Enums** for currencies, transaction types, user roles
+- **Business rules** that don't depend on external systems
 
-### Authentication Service
-- User registration and login
-- JWT token generation and validation
-- Google OAuth integration
-- Password hashing with BCrypt
+## How Requests Flow Through the System
 
-### Wallet Service
-- Multi-currency account creation (BTC/USD/EUR)
-- Balance management and tracking
-- Account status control (active, frozen, banned)
+When a user sends money to another user:
 
-### Payment Service  
-- Peer-to-peer money transfers
-- Transaction history and tracking
-- User search and discovery
-- Atomic transaction processing
+1. **Controller** receives the HTTP POST request
+2. **Authentication middleware** validates the JWT token
+3. **FluentValidation** checks the request data is valid
+4. **PaymentService** handles the business logic:
+   - Checks sender has sufficient balance
+   - Looks up recipient user account
+   - Creates transaction records for both users
+   - Updates account balances atomically
+5. **Entity Framework** saves everything to PostgreSQL in a database transaction
+6. **Controller** returns success response
 
-### Conversion Service
-- Real-time currency exchange
-- Live exchange rate integration
-- Multi-step transaction linking
+If anything fails at any step, the database transaction is rolled back and no money moves.
 
-### Admin Service
-- User management (freeze, ban, unban)
-- Account fund top-ups
-- Administrative action audit trails
+## Database and Entity Framework
 
-## Data Architecture
+The system uses **PostgreSQL** as the database with **Entity Framework Core** as the ORM. Key design decisions:
 
-### Multi-Currency Model
-Each user automatically receives three wallet accounts:
-- **Bitcoin (BTC)** - Cryptocurrency wallet
-- **US Dollar (USD)** - Fiat currency account  
-- **Euro (EUR)** - Alternative fiat currency
+### Multi-Currency Accounts
+Each user gets three separate `WalletAccount` records automatically created on registration:
+- One for Bitcoin (BTC)
+- One for US Dollars (USD) 
+- One for Euros (EUR)
 
-### Transaction System
-All balance changes are recorded as transactions with:
-- **Type** - Transfer, conversion, bounty payment, admin action
-- **Status** - Pending, completed, failed
-- **Audit Trail** - Complete history for compliance
-- **Reference Grouping** - Links related transactions (e.g., conversions)
+### Transaction Model
+All financial operations create `Transaction` records with:
+- **Type**: Transfer, Conversion, BountyFunding, AdminCredit, etc.
+- **From/To accounts**: Which wallets are affected
+- **Amount and currency**: How much money moved
+- **Reference group ID**: Links related transactions (like currency conversions)
+- **Status**: Pending, Completed, Failed
 
-## External Integrations
+### Audit Trail
+Every admin action (freezing accounts, adding funds) creates an `AdminAction` record showing who did what when.
 
-### CoinGecko API
-- Real-time Bitcoin prices in USD and EUR
-- Historical price data for charts
-- Exchange rates for currency conversion
-- Smart caching to respect rate limits
+## External API Integrations
 
-### Google OAuth
-- Third-party authentication via Firebase ID tokens
-- Secure token validation with Google.Apis.Auth library
-- Automatic user creation for new Google accounts
+### CoinGecko for Market Data
+The system fetches real-time Bitcoin prices and exchange rates from CoinGecko's API. The `CoinGeckoService` includes:
+- **2-minute caching** to avoid hitting rate limits
+- **Fallback data** when the API is unavailable
+- **Background updates** to keep price data fresh
 
-### PostgreSQL Database
-- ACID-compliant transaction processing
-- Optimized indexing for financial queries
-- Migration-based schema evolution
-- Connection pooling for performance
+### Google OAuth Authentication
+Users can sign in with Google accounts. The system validates Firebase ID tokens using Google's official library to ensure tokens are legitimate.
 
-## Security Architecture
+## Authentication and Security
 
-### Authentication Flow
-1. User provides credentials (email/password or Google OAuth)
-2. Backend validates credentials and account status
-3. JWT token generated with user claims and expiration
-4. Client includes token in Authorization header for API requests
-5. Middleware validates token signature and extracts user context
+### JWT Token Authentication
+The system issues JWT tokens after successful login. These tokens:
+- **Expire after 1 hour** (configurable)
+- **Include user ID and role** as claims
+- **Are stateless** - no server-side session storage needed
 
-### Authorization Levels
-- **Anonymous** - Registration and login only
-- **User** - Full wallet operations (send, receive, convert)
-- **Admin** - User management and system administration
+### Account Security States
+Users can be in different security states:
+- **Active**: Full access to all wallet operations
+- **Frozen**: Can receive money but cannot send or convert
+- **Banned**: Cannot log in at all
 
-### Account Security
-- **Password Protection** - BCrypt hashing with salt
-- **Token Security** - JWT with configurable expiration
-- **Account States** - Active, frozen (receive-only), or banned
-- **Audit Logging** - All financial and administrative actions tracked
+### Password Security
+User passwords are hashed with **BCrypt** with a salt, so even database breaches don't expose plaintext passwords.
 
-## Development Standards
+## Background Processing
 
-### Code Quality
-- **Dependency Injection** - All services registered in DI container
-- **Interface Segregation** - Clean contracts between layers
-- **Error Handling** - Structured exceptions with proper HTTP status codes
-- **Input Validation** - FluentValidation for all API inputs
+The system runs background tasks using ASP.NET Core's hosted services:
 
-### Testing Strategy
-- **172 Automated Tests** - Comprehensive coverage across all layers
-- **Unit Tests** - Service logic and business rules
-- **Integration Tests** - Database operations and external APIs
-- **Controller Tests** - HTTP endpoint validation
+### Inactive Account Monitor
+Automatically freezes user accounts that haven't been active for a configurable number of days. This helps with security and compliance.
 
-### Database Management
-- **Code-First Migrations** - Schema changes tracked in version control
-- **Seed Data** - Automated setup of demo users and initial data
-- **Performance Optimization** - Strategic indexing and query optimization
+### Price Data Updates
+Periodically fetches fresh market data from CoinGecko and updates the local database cache.
 
-The architecture provides a solid foundation for secure, scalable multi-currency wallet operations while maintaining clean separation of concerns and comprehensive testing coverage.
+## Testing Strategy
+
+The codebase has **172 automated tests** covering:
+- **Unit tests** for business logic in services
+- **Integration tests** that hit the actual database  
+- **Controller tests** that test HTTP endpoints
+- **External API tests** to ensure third-party integrations work
+
+Tests use an in-memory database so they run fast and don't interfere with development data.
+
+## Environment Configuration
+
+The application loads configuration from:
+1. **Environment variables** (for production secrets)
+2. **`.env` files** (for local development)
+3. **`appsettings.json`** (for default values)
+
+This allows the same code to run locally with test data and in production with real API keys and database connections.
+
+## Deployment
+
+The system deploys to **Railway** as a Docker container. The `Dockerfile` builds the .NET application and includes health checks so Railway knows if the service is running properly.
+
+Database migrations run automatically on startup, so schema changes deploy seamlessly with code changes.
