@@ -1,0 +1,33 @@
+project_name         = "staxs-wallet"
+environment          = "prod"
+aws_region           = "us-east-1"
+aws_profile          = "default"
+availability_zones   = ["us-east-1a", "us-east-1b"]
+cors_origins         = "https://wallet.staxs.dev,https://staxs.dev"
+google_client_id     = "your-google-web-client-id.apps.googleusercontent.com"
+jwt_secret_key       = "reuse-your-current-railway-jwt-secret-here"
+image_tag            = "latest"
+certificate_arn      = "arn:aws:acm:us-east-1:123456789012:certificate/replace-me"
+api_domain_name      = "api.staxs.dev"
+
+# Leave null when DNS stays on Squarespace or another external DNS host.
+route53_zone_id      = null
+
+# Phase 1 migration: deploy ECS against the current Railway Postgres.
+database_mode        = "external"
+external_database_url = "postgresql://railway-user:railway-password@railway-host:5432/railway"
+
+# Phase 2 migration: switch to AWS Postgres after importing the Railway dump.
+# database_mode         = "rds"
+# db_instance_class     = "db.t4g.small"
+# db_multi_az           = true
+# db_skip_final_snapshot = false
+
+# Optional integrations.
+coingecko_api_key     = ""
+coingecko_base_url    = "https://api.coingecko.com/api/v3"
+coingecko_api_key_header = "x-cg-demo-api-key"
+
+tags = {
+  Owner = "staxs"
+}

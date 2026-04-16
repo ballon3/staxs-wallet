@@ -4,6 +4,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Npgsql;
 using Staxs.Wallet.Api.Middleware;
 using Staxs.Wallet.Application.Services;
 using Staxs.Wallet.Infrastructure.Data;
@@ -67,11 +68,63 @@ else
         // Convert PostgreSQL URL format to Npgsql connection string format if needed
         // Railway provides: postgresql://user:password@host:port/database
         // Npgsql expects: Host=host;Port=port;Database=database;Username=user;Password=password
-        if (connectionString.StartsWith("postgresql://"))
+        if (connectionString.StartsWith("postgresql://") || connectionString.StartsWith("postgres://"))
         {
             var uri = new Uri(connectionString);
-            var npgsqlFormat = $"Host={uri.Host};Port={uri.Port};Database={uri.LocalPath.TrimStart('/')};Username={uri.UserInfo.Split(':')[0]};Password={uri.UserInfo.Split(':')[1]}";
-            connectionString = npgsqlFormat;
+            var userInfo = uri.UserInfo.Split(':', 2);
+            var builder = new NpgsqlConnectionStringBuilder
+            {
+                Host = uri.Host,
+                Port = uri.Port > 0 ? uri.Port : 5432,
+                Database = uri.LocalPath.TrimStart('/'),
+                Username = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : string.Empty,
+                Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty
+            };
+
+            foreach (var queryPart in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var segments = queryPart.Split('=', 2);
+                var key = Uri.UnescapeDataString(segments[0]).ToLowerInvariant();
+                var value = segments.Length > 1 ? Uri.UnescapeDataString(segments[1]) : string.Empty;
+
+                switch (key)
+                {
+                    case "sslmode":
+                        if (Enum.TryParse<SslMode>(value, true, out var sslMode))
+                        {
+                            builder.SslMode = sslMode;
+                        }
+                        break;
+                    case "trustservercertificate":
+                    case "trust_server_certificate":
+                        if (bool.TryParse(value, out var trustServerCertificate))
+                        {
+                            builder.TrustServerCertificate = trustServerCertificate;
+                        }
+                        break;
+                    case "pooling":
+                        if (bool.TryParse(value, out var pooling))
+                        {
+                            builder.Pooling = pooling;
+                        }
+                        break;
+                    case "timeout":
+                        if (int.TryParse(value, out var timeout))
+                        {
+                            builder.Timeout = timeout;
+                        }
+                        break;
+                    case "commandtimeout":
+                    case "command_timeout":
+                        if (int.TryParse(value, out var commandTimeout))
+                        {
+                            builder.CommandTimeout = commandTimeout;
+                        }
+                        break;
+                }
+            }
+
+            connectionString = builder.ConnectionString;
         }
     }
     

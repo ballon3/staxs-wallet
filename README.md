@@ -130,7 +130,11 @@ All markdown references live under [`/docs`](./docs). Start with [`docs/README.m
 
 ## Docker Verification
 
-The provided `Dockerfile.railway` builds, publishes, and runs the API with health checks suitable for Railway. Use `make docker-build` and `make docker-test` to validate images locally before pushing.
+The provided `Dockerfile.railway` builds, publishes, and runs the API with health checks suitable for both Railway and AWS ECS Fargate. Use `make docker-build` and `make docker-test` to validate images locally before pushing.
+
+## AWS Terraform
+
+An AWS migration stack for ECS Fargate now lives in [`infra/terraform/aws-ecs-fargate`](./infra/terraform/aws-ecs-fargate) with a two-phase Railway-to-AWS migration path documented in [`docs/infra/aws-ecs-fargate.md`](./docs/infra/aws-ecs-fargate.md).
 
 ---
 

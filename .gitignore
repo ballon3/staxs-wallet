@@ -36,6 +36,17 @@ coverage/
 # macOS
 .DS_Store
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.auto.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
 # Stax configuration and cache
 .stax/
 .vercel
